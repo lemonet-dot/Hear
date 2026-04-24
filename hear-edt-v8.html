@@ -1,0 +1,3011 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HEAR Mulhouse — Emplois du temps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════════ */
+:root {
+  --ink:       #0f0e0c;
+  --ink2:      #2a2926;
+  --muted:     #8a8680;
+  --pale:      #c8c4bc;
+  --bg:        #f4f1ec;
+  --surface:   #faf8f5;
+  --surface2:  #efecea;
+  --border:    #e0dbd3;
+  --border2:   #ccc8c0;
+
+  --red:       #c03018;
+  --red-light: #f5e8e4;
+  --blue:      #1e3a6e;
+  --blue-light:#e4ecf8;
+  --green:     #2a5c38;
+  --green-light:#e4f0e8;
+  --amber:     #7a4800;
+  --amber-light:#f5eddc;
+  --violet:    #4a2070;
+  --violet-light:#ede4f5;
+
+  --paire:     #ddeaf5; --paire-b:   #6ea8d4;
+  --impaire:   #fde8d0; --impaire-b: #d4894a;
+  --toutes:    #e2f0e6; --toutes-b:  #5a9a6a;
+  --choix:     #ede4f5; --choix-b:   #9a6abe;
+
+  --sidebar-w: 240px;
+  --header-h:  52px;
+  --nav-h:     40px;
+
+  --mono: 'Geist Mono', 'DM Mono', monospace;
+  --serif: 'Instrument Serif', Georgia, serif;
+
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.04);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,.12), 0 4px 16px rgba(0,0,0,.06);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: var(--mono);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ═══════════════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════════════ */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+/* ═══════════════════════════════════════════════
+   LAYOUT SHELL
+═══════════════════════════════════════════════ */
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  grid-template-rows: var(--header-h) var(--nav-h) 1fr;
+  height: 100vh;
+}
+
+/* ═══════════════════════════════════════════════
+   HEADER — colonne gauche (logo)
+═══════════════════════════════════════════════ */
+.header-brand {
+  grid-column: 1;
+  grid-row: 1;
+  background: var(--ink);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  border-right: 1px solid rgba(255,255,255,.08);
+}
+.logo-text {
+  font-family: var(--serif);
+  font-size: 17px;
+  color: #fff;
+  letter-spacing: -.2px;
+  line-height: 1;
+}
+.logo-text span {
+  font-style: italic;
+  opacity: .55;
+  font-size: 14px;
+}
+
+/* ═══════════════════════════════════════════════
+   HEADER — colonne droite (actions + semaine)
+═══════════════════════════════════════════════ */
+.header-actions {
+  grid-column: 2;
+  grid-row: 1;
+  background: var(--ink);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 10px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+
+.week-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 4px;
+  padding: 4px 12px;
+  font-size: 11px;
+  color: rgba(255,255,255,.7);
+  margin-right: 4px;
+}
+.week-pill strong { color: #fff; font-weight: 500; }
+.week-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--toutes-b);
+}
+.week-dot.paire  { background: var(--paire-b); }
+.week-dot.impaire { background: var(--impaire-b); }
+
+.hbtn {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 5px 12px;
+  border-radius: 3px;
+  cursor: pointer;
+  border: 1px solid rgba(255,255,255,.15);
+  background: rgba(255,255,255,.07);
+  color: rgba(255,255,255,.8);
+  transition: all .15s;
+  white-space: nowrap;
+}
+.hbtn:hover { background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.3); }
+.hbtn.pri { background: var(--red); border-color: var(--red); color: #fff; }
+.hbtn.pri:hover { background: #a02510; }
+.hbtn.grn { background: var(--green); border-color: var(--green); color: #fff; }
+.hbtn.grn:hover { background: #1f4429; }
+
+.hspacer { flex: 1; }
+
+/* Export dropdown */
+.export-wrap { position: relative; }
+.export-menu {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: var(--shadow-lg);
+  z-index: 500;
+  min-width: 230px;
+  overflow: hidden;
+}
+.export-menu.open { display: block; }
+.export-menu-head {
+  padding: 8px 14px 6px;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+.export-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 14px;
+  border: none;
+  background: none;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background .1s;
+}
+.export-item:hover { background: var(--bg); }
+.export-item .ei-icon { width: 18px; text-align: center; opacity: .6; }
+
+/* ═══════════════════════════════════════════════
+   SIDEBAR — navigation principale
+═══════════════════════════════════════════════ */
+.sidebar {
+  grid-column: 1;
+  grid-row: 2 / 4;
+  background: var(--ink2);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid rgba(255,255,255,.06);
+}
+
+/* Année / Filière / Semestre */
+.sb-context {
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.sb-context-label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: rgba(255,255,255,.3);
+  margin-bottom: 8px;
+}
+
+/* Année pills */
+.annee-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  margin-bottom: 8px;
+}
+.annee-pill {
+  text-align: center;
+  padding: 5px 2px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 500;
+  cursor: pointer;
+  color: rgba(255,255,255,.45);
+  background: rgba(255,255,255,.05);
+  border: 1px solid transparent;
+  transition: all .12s;
+  font-family: var(--mono);
+}
+.annee-pill:hover { color: rgba(255,255,255,.8); background: rgba(255,255,255,.1); }
+.annee-pill.on { background: var(--red); color: #fff; border-color: var(--red); }
+
+/* Filière toggle */
+.filiere-toggle {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 8px;
+}
+.filiere-btn {
+  flex: 1;
+  text-align: center;
+  padding: 4px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  cursor: pointer;
+  color: rgba(255,255,255,.4);
+  background: rgba(255,255,255,.05);
+  border: 1px solid transparent;
+  transition: all .12s;
+  font-family: var(--mono);
+}
+.filiere-btn:hover { color: rgba(255,255,255,.8); }
+.filiere-btn.on { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.15); }
+
+/* Semestre toggle */
+.sem-toggle {
+  display: flex;
+  gap: 3px;
+}
+.sem-btn {
+  flex: 1;
+  text-align: center;
+  padding: 4px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  cursor: pointer;
+  color: rgba(255,255,255,.4);
+  background: rgba(255,255,255,.05);
+  border: 1px solid transparent;
+  transition: all .12s;
+  font-family: var(--mono);
+}
+.sem-btn:hover { color: rgba(255,255,255,.8); }
+.sem-btn.on { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.15); }
+
+/* Section headers in sidebar */
+.sb-section {
+  padding: 12px 16px 8px;
+  border-bottom: 1px solid rgba(255,255,255,.05);
+}
+.sb-section-title {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: rgba(255,255,255,.25);
+  margin-bottom: 7px;
+}
+
+/* Groupe chips */
+.groupe-list { display: flex; flex-direction: column; gap: 2px; }
+.groupe-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+  color: rgba(255,255,255,.5);
+  font-size: 11px;
+  transition: all .1s;
+  border: 1px solid transparent;
+}
+.groupe-chip:hover { background: rgba(255,255,255,.07); color: rgba(255,255,255,.9); }
+.groupe-chip.on {
+  background: rgba(255,255,255,.1);
+  color: #fff;
+  border-color: rgba(255,255,255,.12);
+}
+.groupe-chip-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+  opacity: .6;
+}
+.groupe-chip.on .groupe-chip-dot { opacity: 1; background: var(--paire-b); }
+
+/* Enseignants list */
+.ens-list { display: flex; flex-direction: column; gap: 1px; }
+.ens-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+  color: rgba(255,255,255,.45);
+  font-size: 11px;
+  transition: all .1s;
+}
+.ens-item:hover { background: rgba(255,255,255,.07); color: rgba(255,255,255,.9); }
+.ens-item.on { background: rgba(255,255,255,.09); color: #fff; }
+.ens-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.ens-days {
+  margin-left: auto;
+  font-size: 9px;
+  color: rgba(255,255,255,.2);
+  letter-spacing: .5px;
+}
+
+/* Légende in sidebar bottom */
+.sb-legend {
+  margin-top: auto;
+  padding: 12px 16px;
+  border-top: 1px solid rgba(255,255,255,.06);
+}
+.sb-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10px;
+  color: rgba(255,255,255,.3);
+  margin-bottom: 4px;
+}
+.ldot {
+  width: 10px; height: 10px;
+  border-radius: 2px;
+  border-left: 3px solid;
+  flex-shrink: 0;
+}
+.ldot.paire   { background: var(--paire);   border-color: var(--paire-b); }
+.ldot.impaire { background: var(--impaire); border-color: var(--impaire-b); }
+.ldot.toutes  { background: var(--toutes);  border-color: var(--toutes-b); }
+.ldot.choix   { background: var(--choix);   border-color: var(--choix-b); }
+
+/* ═══════════════════════════════════════════════
+   NAV TABS — barre horizontale
+═══════════════════════════════════════════════ */
+.nav-tabs {
+  grid-column: 2;
+  grid-row: 2;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: stretch;
+  padding: 0 24px;
+  gap: 0;
+  overflow-x: auto;
+}
+.nav-tab {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 0 16px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all .15s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-tab:hover { color: var(--ink2); background: rgba(0,0,0,.02); }
+.nav-tab.on { color: var(--red); border-bottom-color: var(--red); }
+.cbadge {
+  background: var(--red);
+  color: #fff;
+  font-size: 8px;
+  padding: 1px 5px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.cbadge.ok { background: var(--green); }
+
+/* ═══════════════════════════════════════════════
+   MAIN CONTENT AREA
+═══════════════════════════════════════════════ */
+.main {
+  grid-column: 2;
+  grid-row: 3;
+  overflow: auto;
+  padding: 24px 28px;
+  background: var(--bg);
+}
+
+.panel { display: none; }
+.panel.on { display: block; }
+
+/* ═══════════════════════════════════════════════
+   PANEL HEADER
+═══════════════════════════════════════════════ */
+.panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  gap: 20px;
+}
+.panel-title {
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.panel-title em {
+  font-style: italic;
+  color: var(--muted);
+  font-size: 22px;
+}
+.panel-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+  letter-spacing: .3px;
+}
+
+/* Week type toggle (in main area) */
+.wt-group {
+  display: flex;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+.wt-btn {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 6px 14px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  border-right: 1px solid var(--border);
+  transition: all .12s;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+.wt-btn:last-child { border-right: none; }
+.wt-btn:hover { background: var(--bg); color: var(--ink); }
+.wt-btn.on { background: var(--blue); color: #fff; }
+.wt-btn.on.paire { background: var(--paire-b); color: #fff; }
+.wt-btn.on.impaire { background: var(--impaire-b); color: #fff; }
+
+/* ═══════════════════════════════════════════════
+   EDT GRID
+═══════════════════════════════════════════════ */
+.gw {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: auto;
+  box-shadow: var(--shadow-sm);
+}
+.grid {
+  display: grid;
+  grid-template-columns: 62px repeat(5, 1fr);
+  grid-template-rows: auto minmax(88px, auto) minmax(88px, auto) 30px minmax(88px, auto) minmax(88px, auto);
+  min-width: 820px;
+}
+.gc {
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+/* ── Data table (admin) ── */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.data-table thead tr {
+  background: var(--ink);
+  color: rgba(255,255,255,.8);
+}
+.data-table th {
+  padding: 8px 12px;
+  text-align: left;
+  font-weight: 500;
+  font-size: 10px;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.data-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.data-table tbody tr:hover { background: var(--bg); }
+.data-table tbody tr:last-child td { border-bottom: none; }
+
+/* Bouton danger */
+.btn-danger {
+  background: var(--red-light) !important;
+  color: var(--red) !important;
+  border-color: var(--red) !important;
+}
+.btn-danger:hover { background: var(--red) !important; color: #fff !important; }
+
+/* ══ grid border fix — no nth-child needed with explicit placement ══ */
+.gc { border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+.ch {
+  background: var(--ink);
+  color: rgba(255,255,255,.85);
+  text-align: center;
+  padding: 8px 4px;
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.ch.tc {
+  background: var(--surface2);
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.tl {
+  background: var(--surface2);
+  padding: 6px 8px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  font-size: 9px;
+  color: var(--pale);
+  min-height: 88px;
+  border-right: 2px solid var(--border2);
+  line-height: 1.4;
+  text-align: right;
+  align-self: stretch;
+}
+
+.ds {
+  min-height: 88px;
+  height: auto;
+  padding: 4px;
+  background: var(--surface);
+  transition: background .1s;
+  position: relative;
+  align-self: stretch;
+}
+.ds:hover { background: #f0ede8; cursor: cell; }
+.ds.lunch {
+  min-height: 30px;
+  background: var(--surface2);
+}
+.lunch-txt {
+  text-align: center;
+  line-height: 30px;
+  color: var(--pale);
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.empty-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 80px;
+  color: var(--border2);
+  font-size: 18px;
+  opacity: .4;
+}
+
+/* ═══════════════════════════════════════════════
+   COURSE BLOCKS
+═══════════════════════════════════════════════ */
+.cb {
+  border-radius: 3px;
+  padding: 5px 7px;
+  margin-bottom: 3px;
+  border-left: 3px solid;
+  font-size: 10.5px;
+  line-height: 1.35;
+  cursor: pointer;
+  transition: transform .1s, box-shadow .1s;
+  position: relative;
+}
+.cb:hover {
+  transform: translateX(2px);
+  box-shadow: 2px 3px 10px rgba(0,0,0,.1);
+  z-index: 2;
+}
+.cb.paire   { background: var(--paire);   border-color: var(--paire-b); }
+.cb.impaire { background: var(--impaire); border-color: var(--impaire-b); }
+.cb.toutes  { background: var(--toutes);  border-color: var(--toutes-b); }
+.cb.choix   { background: var(--choix);   border-color: var(--choix-b); }
+
+.cb.conflict::after {
+  content: '⚠';
+  position: absolute;
+  top: 3px; right: 5px;
+  color: var(--red);
+  font-size: 9px;
+}
+
+.ct { font-weight: 500; color: var(--ink); font-size: 11px; margin-bottom: 1px; }
+.ce { color: var(--ink2); font-size: 9.5px; opacity: .75; }
+.cr { font-size: 9.5px; color: var(--blue); font-style: italic; }
+.cn { font-size: 9px; color: var(--muted); font-style: italic; }
+.cg {
+  position: absolute;
+  top: 4px; right: 6px;
+  font-size: 8px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+.ftag {
+  display: inline-block;
+  font-size: 8px;
+  padding: 1px 5px;
+  border-radius: 2px;
+  margin-top: 2px;
+  border: 1px solid;
+  letter-spacing: .3px;
+}
+.ftag.paire   { background: var(--paire);   border-color: var(--paire-b);   color: #1a4a6e; }
+.ftag.impaire { background: var(--impaire); border-color: var(--impaire-b); color: #7a4010; }
+.ftag.choix   { background: var(--choix);   border-color: var(--choix-b);   color: var(--violet); }
+
+/* grid legend */
+.grid-legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+  font-size: 10px;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+.grid-legend span { display: flex; align-items: center; gap: 4px; }
+.grid-hint {
+  margin-left: auto;
+  font-size: 9px;
+  color: var(--pale);
+  font-style: italic;
+}
+
+/* ═══════════════════════════════════════════════
+   TEACHER VIEW (grid style)
+═══════════════════════════════════════════════ */
+#teacher-grid.grid .cb { font-size: 10px; }
+#teacher-grid .ce { opacity: .8; }
+
+/* ═══════════════════════════════════════════════
+   STUDENTS PANEL
+═══════════════════════════════════════════════ */
+.sgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.scard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.schead {
+  padding: 10px 14px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 500;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink2);
+}
+.sclist {
+  list-style: none;
+  padding: 8px 14px;
+}
+.sclist li {
+  padding: 4px 0;
+  font-size: 11.5px;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink2);
+}
+.sclist li:last-child { border-bottom: none; }
+
+/* ═══════════════════════════════════════════════
+   CONFLITS PANEL
+═══════════════════════════════════════════════ */
+.cfl-list { display: flex; flex-direction: column; gap: 8px; }
+.cfl-item {
+  border: 1px solid var(--red);
+  border-radius: 5px;
+  padding: 11px 15px;
+  background: var(--red-light);
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.cfl-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+.cfl-desc strong { display: block; margin-bottom: 3px; font-size: 12px; }
+.cfl-desc span { font-size: 11px; color: var(--ink2); }
+
+/* ═══════════════════════════════════════════════
+   SYNTHESE PANEL
+═══════════════════════════════════════════════ */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px 20px;
+  box-shadow: var(--shadow-sm);
+}
+.stat-label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.stat-value {
+  font-family: var(--serif);
+  font-size: 40px;
+  line-height: 1;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+.stat-sub { font-size: 10px; color: var(--muted); }
+
+/* Table */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+.data-table th {
+  text-align: left;
+  padding: 7px 10px;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--muted);
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+  font-weight: 500;
+}
+.data-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink2);
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: var(--bg); }
+
+/* ═══════════════════════════════════════════════
+   EMPTY STATE
+═══════════════════════════════════════════════ */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  color: var(--muted);
+  gap: 10px;
+}
+.empty-state .ico { font-size: 40px; opacity: .2; }
+.empty-state p { font-size: 12px; }
+
+/* ═══════════════════════════════════════════════
+   MODAL
+═══════════════════════════════════════════════ */
+.mback {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15,14,12,.55);
+  z-index: 1000;
+  backdrop-filter: blur(3px);
+  align-items: center;
+  justify-content: center;
+}
+.mback.on { display: flex; }
+
+.modal {
+  background: var(--surface);
+  border-radius: 8px;
+  width: 500px;
+  max-width: 92vw;
+  max-height: 88vh;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+}
+.mhead {
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.mtitle {
+  font-family: var(--serif);
+  font-size: 19px;
+  color: var(--ink);
+}
+.mclose {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 2px 8px;
+  line-height: 1;
+  border-radius: 3px;
+  transition: all .1s;
+}
+.mclose:hover { background: var(--bg); color: var(--ink); }
+.mbody { padding: 20px 22px; }
+.mfoot {
+  padding: 14px 22px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* Form */
+.fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ff { display: flex; flex-direction: column; gap: 4px; }
+.ff.full { grid-column: 1 / -1; }
+.ff label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.ff input,
+.ff select,
+.ff textarea {
+  font-family: var(--mono);
+  font-size: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  padding: 7px 10px;
+  border-radius: 4px;
+  outline: none;
+  transition: border-color .15s;
+  width: 100%;
+  appearance: auto;
+}
+.ff input:focus, .ff select:focus, .ff textarea:focus {
+  border-color: var(--blue);
+  background: #fff;
+}
+.ff textarea { resize: vertical; min-height: 50px; }
+
+.btn-c {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 7px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  background: var(--bg);
+  color: var(--ink2);
+  border: 1px solid var(--border);
+  transition: all .1s;
+}
+.btn-c:hover { background: var(--surface2); }
+.btn-danger { color: var(--red); border-color: #e8b0a0; background: var(--red-light); }
+.btn-danger:hover { background: #f0c8bc; }
+.btn-pri {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 7px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  background: var(--red);
+  color: #fff;
+  border: none;
+  transition: all .1s;
+}
+.btn-pri:hover { background: #a02510; }
+
+/* ═══════════════════════════════════════════════
+   SAVE INDICATOR
+═══════════════════════════════════════════════ */
+#save-indicator {
+  position: fixed;
+  bottom: 18px;
+  right: 20px;
+  background: var(--green);
+  color: #fff;
+  padding: 6px 14px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-family: var(--mono);
+  z-index: 9999;
+  opacity: 0;
+  transition: opacity .4s;
+  pointer-events: none;
+  letter-spacing: .3px;
+}
+
+/* ═══════════════════════════════════════════════
+   PRINT
+═══════════════════════════════════════════════ */
+.print-page-title, .print-meta { display: none; }
+
+@media print {
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body { background: #fff !important; font-size: 10px; }
+  .shell { display: block !important; height: auto !important; overflow: visible !important; }
+  .sidebar, .header-brand, .header-actions, .nav-tabs, #save-indicator { display: none !important; }
+  .main { padding: 0 !important; overflow: visible !important; }
+  .panel { display: none !important; }
+  .panel.print-target { display: block !important; }
+  .gw { border: none !important; overflow: visible !important; }
+  .grid { min-width: unset !important; font-size: 8.5px; }
+  .ch { background: #0f0e0c !important; color: #fff !important; padding: 4px 3px !important; font-size: 8px !important; }
+  .ch.tc { background: #eee !important; color: #666 !important; }
+  .tl { min-height: 56px !important; font-size: 8px; }
+  .ds { min-height: 56px !important; }
+  .cb { font-size: 8px !important; padding: 2px 4px !important; margin-bottom: 2px !important; }
+  .cb.paire   { background: #ddeaf5 !important; border-color: #6ea8d4 !important; }
+  .cb.impaire { background: #fde8d0 !important; border-color: #d4894a !important; }
+  .cb.toutes  { background: #e2f0e6 !important; border-color: #5a9a6a !important; }
+  .cb.choix   { background: #ede4f5 !important; border-color: #9a6abe !important; }
+  .stats-grid { grid-template-columns: repeat(4,1fr) !important; gap: 8px !important; }
+  .sgrid { grid-template-columns: repeat(4,1fr) !important; gap: 8px !important; }
+  .sclist li { font-size: 9px !important; }
+  .print-page-title {
+    display: block !important;
+    font-family: Georgia, serif;
+    font-size: 17px;
+    font-weight: 400;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #c03018;
+    color: #0f0e0c;
+  }
+  .print-meta {
+    display: block !important;
+    font-size: 9px;
+    color: #888;
+    margin-bottom: 14px;
+  }
+  @page { size: A4 landscape; margin: 11mm 13mm; }
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ── HEADER LEFT: logo ── -->
+  <div class="header-brand">
+    <div class="logo-text">HEAR <span>Mulhouse</span></div>
+  </div>
+
+  <!-- ── HEADER RIGHT: week indicator + actions ── -->
+  <div class="header-actions">
+    <div class="week-pill" id="week-pill">
+      <div class="week-dot" id="week-dot"></div>
+      <span id="week-label">—</span>
+    </div>
+    <div class="hspacer"></div>
+    <button class="hbtn pri" onclick="openModal()">+ Cours</button>
+    <button class="hbtn" onclick="exportJSON()" title="Export JSON">💾 Export</button>
+    <button class="hbtn" onclick="importJSON()" title="Importer JSON">📂 Import</button>
+    <button class="hbtn" onclick="resetCache()" title="Vider le cache localStorage" style="color:#f5a070;">⚠ Vider cache</button>
+    <div class="export-wrap">
+      <button class="hbtn grn" onclick="toggleExportMenu(event)">⬇ PDF ▾</button>
+      <div class="export-menu" id="export-menu">
+        <div class="export-menu-head">Exporter en PDF</div>
+        <button class="export-item" onclick="exportPDF('edt')"><span class="ei-icon">📅</span> EDT — groupe actif</button>
+        <button class="export-item" onclick="exportPDF('all-groupes')"><span class="ei-icon">📅</span> EDT — tous les groupes</button>
+        <button class="export-item" onclick="exportPDF('enseignant')"><span class="ei-icon">👤</span> Planning enseignant actif</button>
+        <button class="export-item" onclick="exportPDF('all-enseignants')"><span class="ei-icon">👥</span> Tous les enseignants</button>
+        <button class="export-item" onclick="exportPDF('etudiants')"><span class="ei-icon">🎓</span> Répartition étudiants</button>
+        <button class="export-item" onclick="exportPDF('synthese')"><span class="ei-icon">📊</span> Synthèse complète</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+
+    <!-- Contexte : Année / Filière / Semestre -->
+    <div class="sb-context">
+      <div class="sb-context-label">Année</div>
+      <div class="annee-grid" id="annee-grid">
+        <div class="annee-pill on" onclick="setAnnee(this,'A1')">A1</div>
+        <div class="annee-pill" onclick="setAnnee(this,'A2')">A2</div>
+        <div class="annee-pill" onclick="setAnnee(this,'A3')">A3</div>
+        <div class="annee-pill" onclick="setAnnee(this,'A4')">A4</div>
+        <div class="annee-pill" onclick="setAnnee(this,'A5')">A5</div>
+      </div>
+
+      <div class="filiere-toggle" id="filiere-toggle" style="display:none;">
+        <div class="filiere-btn on" onclick="setFiliere(this,'ART')">Art</div>
+        <div class="filiere-btn" onclick="setFiliere(this,'DT')">Design Textile</div>
+      </div>
+
+      <div class="sem-toggle">
+        <div class="sem-btn on" onclick="setSemestre(this,'S1')">S1</div>
+        <div class="sem-btn" onclick="setSemestre(this,'S2')">S2</div>
+      </div>
+    </div>
+
+    <!-- Groupes -->
+    <div class="sb-section">
+      <div class="sb-section-title">Groupes</div>
+      <div class="groupe-list" id="groupe-list"></div>
+    </div>
+
+    <!-- Enseignants -->
+    <div class="sb-section" style="flex:1;overflow-y:auto;">
+      <div class="sb-section-title">Enseignants</div>
+      <div class="ens-list" id="ens-list"></div>
+    </div>
+
+    <!-- Légende -->
+    <div class="sb-legend">
+      <div class="sb-legend-row"><span class="ldot paire"></span>Semaine paire</div>
+      <div class="sb-legend-row"><span class="ldot impaire"></span>Semaine impaire</div>
+      <div class="sb-legend-row"><span class="ldot toutes"></span>Toutes semaines</div>
+      <div class="sb-legend-row"><span class="ldot choix"></span>Au choix</div>
+    </div>
+  </aside>
+
+  <!-- ── TABS ── -->
+  <nav class="nav-tabs">
+    <button class="nav-tab on" onclick="switchTab('edt')">EDT</button>
+    <button class="nav-tab" onclick="switchTab('journee')">Vue journée</button>
+    <button class="nav-tab" onclick="switchTab('enseignant')">Enseignant</button>
+    <button class="nav-tab" onclick="switchTab('etudiants')">Étudiants</button>
+    <button class="nav-tab" onclick="switchTab('conflits')">Conflits <span class="cbadge" id="cbadge">0</span></button>
+    <button class="nav-tab" onclick="switchTab('synthese')">Synthèse</button>
+    <button class="nav-tab" onclick="switchTab('admin')" style="margin-left:auto;opacity:.6;">⚙ Admin</button>
+  </nav>
+
+  <!-- ── MAIN ── -->
+  <main class="main">
+
+    <!-- JOURNÉE -->
+    <div class="panel" id="panel-journee">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title" id="journee-title">Vue journée <em>— Lundi</em></div>
+          <div class="panel-sub" id="journee-sub"></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <!-- Sélecteur jour -->
+          <div class="wt-group" id="jour-toggle">
+            <button class="wt-btn on" onclick="setJour(this,0)">Lun</button>
+            <button class="wt-btn" onclick="setJour(this,1)">Mar</button>
+            <button class="wt-btn" onclick="setJour(this,2)">Mer</button>
+            <button class="wt-btn" onclick="setJour(this,3)">Jeu</button>
+            <button class="wt-btn" onclick="setJour(this,4)">Ven</button>
+          </div>
+          <!-- Filtre filière -->
+          <div class="wt-group">
+            <button class="wt-btn on" onclick="setJourneeFiliere(this,'tous')">Tous</button>
+            <button class="wt-btn" onclick="setJourneeFiliere(this,'ART')">Art</button>
+            <button class="wt-btn" onclick="setJourneeFiliere(this,'DT')">DT</button>
+          </div>
+          <!-- Filtre semaine -->
+          <div class="wt-group">
+            <button class="wt-btn on paire" onclick="setJourneeWT(this,'paire')">Paire</button>
+            <button class="wt-btn" onclick="setJourneeWT(this,'impaire')">Impaire</button>
+            <button class="wt-btn" onclick="setJourneeWT(this,'toutes')">Toutes</button>
+          </div>
+        </div>
+      </div>
+      <div id="journee-grid-wrap" style="overflow-x:auto;"></div>
+      <div class="grid-legend" style="margin-top:10px;">
+        <span><span class="ldot paire"></span>Paire</span>
+        <span><span class="ldot impaire"></span>Impaire</span>
+        <span><span class="ldot toutes"></span>Toutes semaines</span>
+        <span class="grid-hint">Clic bloc → modifier</span>
+      </div>
+    </div>
+
+    <!-- EDT -->
+    <div class="panel on" id="panel-edt">
+      <div class="print-page-title" id="print-edt-title"></div>
+      <div class="print-meta" id="print-edt-meta"></div>
+      <div class="panel-head">
+        <div>
+          <div class="panel-title" id="edt-title">Groupe A <em>— Volume</em></div>
+          <div class="panel-sub" id="edt-sub">A1 · S1 · 2025–2026</div>
+        </div>
+        <div class="wt-group">
+          <button class="wt-btn on paire" onclick="setWT(this,'paire')">Paire</button>
+          <button class="wt-btn" onclick="setWT(this,'impaire')">Impaire</button>
+          <button class="wt-btn" onclick="setWT(this,'toutes')">Toutes</button>
+        </div>
+      </div>
+      <div class="gw"><div class="grid" id="grid"></div></div>
+      <div class="grid-legend">
+        <span><span class="ldot paire"></span>Paire</span>
+        <span><span class="ldot impaire"></span>Impaire</span>
+        <span><span class="ldot toutes"></span>Toutes semaines</span>
+        <span><span class="ldot choix"></span>Au choix</span>
+        <span class="grid-hint">Double-clic cellule vide → ajouter · Clic bloc → modifier</span>
+      </div>
+    </div>
+
+    <!-- ENSEIGNANT -->
+    <div class="panel" id="panel-enseignant">
+      <div class="print-page-title" id="print-ens-title"></div>
+      <div class="print-meta" id="print-ens-meta"></div>
+      <div class="panel-head">
+        <div>
+          <div class="panel-title" id="t-title">Vue enseignant</div>
+          <div class="panel-sub" id="t-sub"></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select id="sel-teacher" onchange="renderTeacher()" style="font-family:var(--mono);font-size:11px;border:1px solid var(--border);background:var(--surface);color:var(--ink);padding:6px 10px;border-radius:4px;">
+            <option value="">— Sélectionner —</option>
+          </select>
+          <div class="wt-group">
+            <button class="wt-btn on paire" onclick="setWT(this,'paire')">Paire</button>
+            <button class="wt-btn" onclick="setWT(this,'impaire')">Impaire</button>
+            <button class="wt-btn" onclick="setWT(this,'toutes')">Toutes</button>
+          </div>
+        </div>
+      </div>
+      <div class="gw"><div class="grid" id="teacher-grid"></div></div>
+      <div class="grid-legend">
+        <span><span class="ldot paire"></span>Paire</span>
+        <span><span class="ldot impaire"></span>Impaire</span>
+        <span><span class="ldot toutes"></span>Toutes semaines</span>
+        <span class="grid-hint" id="t-total"></span>
+      </div>
+    </div>
+
+    <!-- ETUDIANTS -->
+    <div class="panel" id="panel-etudiants">
+      <div class="print-page-title" id="print-etud-title">Répartition des étudiants</div>
+      <div class="print-meta" id="print-etud-meta">HEAR Mulhouse</div>
+      <div class="panel-head" style="margin-bottom:20px;">
+        <div>
+          <div class="panel-title">Étudiants <em id="etud-title-year">— A1</em></div>
+          <div class="panel-sub" id="etud-sub"></div>
+        </div>
+      </div>
+      <div class="sgrid" id="sgrid"></div>
+    </div>
+
+    <!-- CONFLITS -->
+    <div class="panel" id="panel-conflits">
+      <div class="panel-head" style="margin-bottom:20px;">
+        <div>
+          <div class="panel-title">Conflits</div>
+          <div class="panel-sub" id="conflict-sub"></div>
+        </div>
+      </div>
+      <div class="cfl-list" id="cfl-list"></div>
+    </div>
+
+    <!-- SYNTHESE -->
+    <div class="panel" id="panel-synthese">
+      <div class="print-page-title" id="print-syn-title">Synthèse générale</div>
+      <div class="print-meta">HEAR Mulhouse · 2025–2026</div>
+      <div class="panel-head" style="margin-bottom:20px;">
+        <div class="panel-title">Synthèse <em>2025–2026</em></div>
+      </div>
+      <div class="stats-grid" id="stats"></div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:18px;box-shadow:var(--shadow-sm);">
+        <div style="font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:14px;">Charge par enseignant</div>
+        <div id="charge"></div>
+      </div>
+    </div>
+
+    <!-- ADMIN — Gestion des enseignants -->
+    <div class="panel" id="panel-admin">
+      <div class="panel-head" style="margin-bottom:20px;">
+        <div>
+          <div class="panel-title">Administration <em>— Enseignants</em></div>
+          <div class="panel-sub">Ajouter, modifier ou supprimer un enseignant</div>
+        </div>
+        <button class="btn-pri" onclick="openEnsModal()">+ Ajouter un enseignant</button>
+      </div>
+
+      <!-- Tableau des enseignants -->
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;overflow:hidden;box-shadow:var(--shadow-sm);">
+        <table class="data-table" id="ens-admin-table">
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Statut</th>
+              <th>Quotité</th>
+              <th style="text-align:center">L</th>
+              <th style="text-align:center">M</th>
+              <th style="text-align:center">Me</th>
+              <th style="text-align:center">J</th>
+              <th style="text-align:center">V</th>
+              <th>Contextes</th>
+              <th>Note</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="ens-admin-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div><!-- /shell -->
+
+<!-- ── MODAL ENSEIGNANT ── -->
+<div class="mback" id="modal-ens">
+  <div class="modal">
+    <div class="mhead">
+      <div class="mtitle" id="ens-mtitle">Ajouter un enseignant</div>
+      <button class="mclose" onclick="closeEnsModal()">×</button>
+    </div>
+    <div class="mbody">
+      <div class="fgrid">
+        <div class="ff full">
+          <label>Nom (format Nom P.) *</label>
+          <input id="ens-nom" type="text" placeholder="ex: Dupont M.">
+        </div>
+        <div class="ff">
+          <label>Statut *</label>
+          <select id="ens-statut">
+            <option value="PEA">PEA</option>
+            <option value="AEA">AEA</option>
+          </select>
+        </div>
+        <div class="ff">
+          <label>Quotité *</label>
+          <select id="ens-quotite">
+            <option value="100%">100%</option>
+            <option value="80%">80%</option>
+            <option value="75%">75%</option>
+            <option value="50%">50%</option>
+            <option value="33%">33%</option>
+          </select>
+        </div>
+        <div class="ff full">
+          <label>Jours de présence</label>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            <label style="display:flex;align-items:center;gap:4px;font-size:12px;text-transform:none;letter-spacing:0;color:var(--ink);"><input type="checkbox" id="ens-j-L"> Lundi</label>
+            <label style="display:flex;align-items:center;gap:4px;font-size:12px;text-transform:none;letter-spacing:0;color:var(--ink);"><input type="checkbox" id="ens-j-M"> Mardi</label>
+            <label style="display:flex;align-items:center;gap:4px;font-size:12px;text-transform:none;letter-spacing:0;color:var(--ink);"><input type="checkbox" id="ens-j-Me"> Mercredi</label>
+            <label style="display:flex;align-items:center;gap:4px;font-size:12px;text-transform:none;letter-spacing:0;color:var(--ink);"><input type="checkbox" id="ens-j-J"> Jeudi</label>
+            <label style="display:flex;align-items:center;gap:4px;font-size:12px;text-transform:none;letter-spacing:0;color:var(--ink);"><input type="checkbox" id="ens-j-V"> Vendredi</label>
+          </div>
+        </div>
+        <div class="ff full">
+          <label>Contextes d'enseignement</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <label style="display:flex;align-items:center;gap:4px;font-size:12px;text-transform:none;letter-spacing:0;color:var(--ink);"><input type="checkbox" id="ens-opt-A1" value="A1"> A1</label>
+            <label style="display:flex;align-items:center;gap:4px;font-size:12px;text-transform:none;letter-spacing:0;color:var(--ink);"><input type="checkbox" id="ens-opt-ART" value="ART"> Art</label>
+            <label style="display:flex;align-items:center;gap:4px;font-size:12px;text-transform:none;letter-spacing:0;color:var(--ink);"><input type="checkbox" id="ens-opt-DT" value="DT"> Design Textile</label>
+          </div>
+        </div>
+        <div class="ff full">
+          <label>Note</label>
+          <input id="ens-note" type="text" placeholder="ex: Semaine paire, quinzomadaire…">
+        </div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn-c" onclick="closeEnsModal()">Annuler</button>
+      <button id="ens-btn-delete" class="btn-c btn-danger" onclick="deleteEns()" style="display:none;">🗑 Supprimer</button>
+      <button class="btn-pri" onclick="saveEns()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL COURS ── -->
+<div class="mback" id="modal">
+  <div class="modal">
+    <div class="mhead">
+      <div class="mtitle" id="mtitle">Ajouter un cours</div>
+      <button class="mclose" onclick="closeModal()">×</button>
+    </div>
+    <div class="mbody">
+      <div class="fgrid">
+        <div class="ff full">
+          <label>Intitulé *</label>
+          <input id="f-titre" type="text" placeholder="ex: Volume, Dessin/Peinture…" list="dl-titres" autocomplete="off">
+          <datalist id="dl-titres"></datalist>
+        </div>
+        <div class="ff">
+          <label>Enseignant(s)</label>
+          <input id="f-ens" type="text" placeholder="ex: Lemonnier B." list="dl-ens" autocomplete="off">
+          <datalist id="dl-ens"></datalist>
+        </div>
+        <div class="ff">
+          <label>Salle</label>
+          <input id="f-salle" type="text" placeholder="ex: s. 37a">
+        </div>
+        <div class="ff">
+          <label>Jour *</label>
+          <select id="f-jour">
+            <option value="0">Lundi</option>
+            <option value="1">Mardi</option>
+            <option value="2">Mercredi</option>
+            <option value="3">Jeudi</option>
+            <option value="4">Vendredi</option>
+          </select>
+        </div>
+        <div class="ff">
+          <label>Créneau *</label>
+          <select id="f-creneau">
+            <optgroup label="Demi-journées (recommandé)">
+              <option value="8h30-12h30">Matin complet (8h30–12h30)</option>
+              <option value="14h-18h">Après-midi complet (14h–18h)</option>
+            </optgroup>
+            <optgroup label="Tranches 2h (exceptionnel)">
+              <option value="8h30-10h30">8h30 – 10h30</option>
+              <option value="10h30-12h30">10h30 – 12h30</option>
+              <option value="14h-16h">14h – 16h</option>
+              <option value="16h-18h">16h – 18h</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="ff">
+          <label>Groupes *</label>
+          <select id="f-groupes" multiple style="min-height:72px;"></select>
+        </div>
+        <div class="ff">
+          <label>Fréquence *</label>
+          <select id="f-freq">
+            <option value="paire">Semaine paire</option>
+            <option value="impaire">Semaine impaire</option>
+            <option value="toutes">Toutes les semaines</option>
+            <option value="choix">Au choix</option>
+          </select>
+        </div>
+        <div class="ff">
+          <label>Année / Filière *</label>
+          <select id="f-annee">
+            <option value="A1">A1 — DNAT</option>
+            <option value="A2-ART">A2 — Art</option>
+            <option value="A2-DT">A2 — Design Textile</option>
+            <option value="A3-ART">A3 — Art</option>
+            <option value="A3-DT">A3 — Design Textile</option>
+            <option value="A4-ART">A4 — Art</option>
+            <option value="A4-DT">A4 — Design Textile</option>
+            <option value="A5-ART">A5 — Art</option>
+            <option value="A5-DT">A5 — Design Textile</option>
+          </select>
+        </div>
+        <div class="ff full">
+          <label>Notes</label>
+          <textarea id="f-notes" placeholder="horaires décalés, quinzomadaire, salle…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn-c" onclick="closeModal()">Annuler</button>
+      <button id="btn-delete" class="btn-c btn-danger" onclick="deleteCours()" style="display:none;">🗑 Supprimer</button>
+      <button class="btn-pri" onclick="saveCours()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div id="save-indicator">✓ Sauvegardé</div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+// ENSEIGNANTS
+// ════════════════════════════════════════════════════════════
+const ENS = [
+  {id:'ballmer',   n:'Ballmer T.',   statut:'PEA',q:'100%',opt:['DT'],         j:{L:1,M:0,Me:0,J:0,V:0}, note:''},
+  {id:'bergeret',  n:'Bergeret S.',  statut:'PEA',q:'75%', opt:['A1','ART','DT'],j:{L:0,M:0,Me:1,J:0,V:0}, note:''},
+  {id:'boyer',     n:'Boyer É.',     statut:'PEA',q:'100%',opt:['ART','DT'],   j:{L:0,M:0,Me:0,J:0,V:1}, note:''},
+  {id:'byskov',    n:'Byskov A.',    statut:'PEA',q:'50%', opt:['A1','ART'],   j:{L:1,M:0,Me:0,J:0,V:0}, note:'Semaine paire'},
+  {id:'doze',      n:'Doze P.',      statut:'PEA',q:'100%',opt:['A1','DT'],    j:{L:0,M:0,Me:0,J:0,V:1}, note:''},
+  {id:'dupuis',    n:'Dupuis F.',    statut:'PEA',q:'100%',opt:['DT'],         j:{L:0,M:0,Me:1,J:0,V:0}, note:''},
+  {id:'etienne',   n:'Étienne Y.',   statut:'PEA',q:'50%', opt:['ART','DT'],   j:{L:0,M:0,Me:1,J:0,V:0}, note:'Semaine impaire'},
+  {id:'fayard',    n:'Fayard I.',    statut:'PEA',q:'100%',opt:['ART'],        j:{L:0,M:0,Me:1,J:0,V:0}, note:''},
+  {id:'finix',     n:'Finix A.',     statut:'AEA',q:'100%',opt:['A1','ART'],   j:{L:1,M:0,Me:0,J:0,V:1}, note:'Lundi sem. paire'},
+  {id:'game',      n:'Game J.',      statut:'PEA',q:'100%',opt:['A1','ART','DT'],j:{L:0,M:0,Me:1,J:0,V:0}, note:''},
+  {id:'gluckin',   n:'Gluckin T.',   statut:'PEA',q:'50%', opt:['A1','DT'],    j:{L:0,M:1,Me:0,J:0,V:0}, note:''},
+  {id:'guinchard', n:'Guinchard C.', statut:'AEA',q:'100%',opt:['A1'],         j:{L:0,M:0,Me:0,J:1,V:0}, note:'Quinzo sem. paire'},
+  {id:'huet',      n:'Huet C.',      statut:'AEA',q:'50%', opt:['A1','DT'],    j:{L:0,M:0,Me:0,J:0,V:1}, note:''},
+  {id:'immele',    n:'Immelé A.',    statut:'PEA',q:'100%',opt:['A1','ART'],   j:{L:0,M:0,Me:0,J:1,V:0}, note:''},
+  {id:'inch',      n:'Inch Z.',      statut:'PEA',q:'100%',opt:['A1','ART'],   j:{L:0,M:0,Me:0,J:0,V:1}, note:''},
+  {id:'jeannin',   n:'Jeannin B.',   statut:'AEA',q:'100%',opt:['A1'],         j:{L:0,M:1,Me:0,J:0,V:0}, note:''},
+  {id:'josse',     n:'Josse B.',     statut:'PEA',q:'100%',opt:['ART'],        j:{L:0,M:0,Me:0,J:0,V:0}, note:'Quinzo sem. impaire'},
+  {id:'ledean',    n:'Le Déan C.',   statut:'PEA',q:'100%',opt:['DT'],         j:{L:0,M:1,Me:0,J:0,V:0}, note:''},
+  {id:'lemonnier', n:'Lemonnier B.', statut:'PEA',q:'100%',opt:['A1','ART','DT'],j:{L:1,M:0,Me:0,J:0,V:0}, note:''},
+  {id:'letang',    n:'Létang O.',    statut:'AEA',q:'100%',opt:['A1','ART'],   j:{L:0,M:0,Me:0,J:0,V:1}, note:'Mardi sem. impaire'},
+  {id:'morel',     n:'Morel C.',     statut:'AEA',q:'100%',opt:['A1'],         j:{L:0,M:1,Me:0,J:0,V:0}, note:''},
+  {id:'noir',      n:'Noir V.',      statut:'AEA',q:'50%', opt:['A1','DT'],    j:{L:0,M:0,Me:1,J:0,V:0}, note:''},
+  {id:'rieffel',   n:'Rieffel F.',   statut:'PEA',q:'50%', opt:['A1','DT'],    j:{L:1,M:0,Me:0,J:0,V:0}, note:''},
+  {id:'rousset',   n:'Rousset I.',   statut:'PEA',q:'100%',opt:['A1','ART'],   j:{L:0,M:1,Me:0,J:0,V:0}, note:''},
+  {id:'savioz',    n:'Savioz C.',    statut:'AEA',q:'100%',opt:['A1'],         j:{L:1,M:1,Me:0,J:0,V:0}, note:''},
+  {id:'spoolder',  n:'Spoolder M.',  statut:'PEA',q:'100%',opt:['DT'],         j:{L:1,M:0,Me:0,J:0,V:0}, note:''},
+  {id:'toutevoix', n:'Toutevoix G.', statut:'AEA',q:'80%', opt:['A1','ART'],   j:{L:1,M:0,Me:0,J:0,V:0}, note:'Quinzo sem. impaire'},
+  {id:'vialet',    n:'Vialet E.',    statut:'AEA',q:'100%',opt:['A1'],         j:{L:0,M:1,Me:0,J:0,V:1}, note:'Quinzo sem. paire'},
+  {id:'yucheni',   n:'Yu Chen Ni',   statut:'PEA',q:'100%',opt:['A1','DT','ART'],j:{L:0,M:0,Me:0,J:1,V:0}, note:''},
+];
+
+// ════════════════════════════════════════════════════════════
+// ÉTUDIANTS A1
+// ════════════════════════════════════════════════════════════
+const ETUDIANTS = {
+  'A': ['Baez Matteo','Bouverot-Reymond Clara','Challe Valentine','de Hoÿm de Marien Olympe','Dupuis Maïa','Galou Amélie','Gouvard Sidonie','Houtekiet Jil','Jeanpierre Mathéo','Koo Donghee'],
+  'B': ['Lallemand–Lavoipiere Léo','Leroy Thomas','Montécot Inès','Paysant Louise','Prat-Sordes Lila','Riahi Zohra','Richardme Ninon','Vert Chloë','Wurmser Alice'],
+  'C': ['Avunça Bahar','Brunet Mariette','Joliat Azul','Lochard Jeanne','Machado Anouk','Magdziarczyk Szymon','Messal Léna','Michelot Lou-Ann','Podzolkov Maxime','Poletti Angela'],
+  'D': ['Baker Chloé','Cherfi Louise','Najda Marta','Naudy Morgane','Pesso Amerigo','Revaud Loïc','Vest June','Vichnevski Joseph','Yoon Chaeyoung','Zorzal Petitprez Camila'],
+};
+
+// ════════════════════════════════════════════════════════════
+// COURS
+// ════════════════════════════════════════════════════════════
+let COURS = [
+  {"id": 1, "titre": "Volume", "ens": "Lemonnier B.", "salle": "", "jour": 0, "creneau": "8h30-12h30", "groupes": ["A"], "freq": "paire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 2, "titre": "Design", "ens": "Rieffel F.", "salle": "s. 13", "jour": 0, "creneau": "8h30-12h30", "groupes": ["A"], "freq": "impaire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 3, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 1, "creneau": "8h30-10h30", "groupes": ["A"], "freq": "toutes", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 4, "titre": "Théorie du Design", "ens": "Gluckin T.", "salle": "", "jour": 1, "creneau": "10h30-12h30", "groupes": ["A", "B"], "freq": "toutes", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 5, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 1, "creneau": "14h-18h", "groupes": ["A"], "freq": "toutes", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 6, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 2, "creneau": "8h30-12h30", "groupes": ["A"], "freq": "paire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 7, "titre": "Design Textile – Souvenir", "ens": "Noir V.", "salle": "", "jour": 2, "creneau": "8h30-12h30", "groupes": ["A"], "freq": "impaire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 8, "titre": "Histoire de l'Art", "ens": "Bergeret S.", "salle": "s. 69", "jour": 2, "creneau": "14h-16h", "groupes": ["A", "B", "C", "D"], "freq": "toutes", "annee": "A1", "semestre": "S1", "note": "13h30–15h30"},
+  {"id": 9, "titre": "Esthétique de l'Art", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "16h-18h", "groupes": ["A", "B", "C", "D"], "freq": "toutes", "annee": "A1", "semestre": "S1", "note": "15h30–17h30"},
+  {"id": 10, "titre": "Infographie", "ens": "Guinchard C.", "salle": "s. 37a", "jour": 3, "creneau": "8h30-12h30", "groupes": ["A"], "freq": "paire", "annee": "A1", "semestre": "S1", "note": "9h30–12h30"},
+  {"id": 11, "titre": "Dessin / Peinture", "ens": "Yu Chen Ni", "salle": "s. 59", "jour": 3, "creneau": "8h30-12h30", "groupes": ["A"], "freq": "impaire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 12, "titre": "Dessin / Peinture", "ens": "Yu Chen Ni", "salle": "s. 59", "jour": 3, "creneau": "14h-18h", "groupes": ["A"], "freq": "paire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 13, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 3, "creneau": "14h-18h", "groupes": ["A"], "freq": "impaire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 14, "titre": "Volume", "ens": "Létang O.", "salle": "", "jour": 4, "creneau": "8h30-12h30", "groupes": ["A"], "freq": "paire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 15, "titre": "Art and Practice in English", "ens": "Inch Z.", "salle": "", "jour": 4, "creneau": "8h30-12h30", "groupes": ["A"], "freq": "impaire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 16, "titre": "Outils de production", "ens": "Huet C. + Finix A.", "salle": "", "jour": 4, "creneau": "14h-18h", "groupes": ["A", "B"], "freq": "toutes", "annee": "A1", "semestre": "S1", "note": "13h30–17h"},
+  {"id": 20, "titre": "Design", "ens": "Rieffel F.", "salle": "s. 13", "jour": 0, "creneau": "8h30-12h30", "groupes": ["B"], "freq": "paire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 21, "titre": "Volume", "ens": "Lemonnier B.", "salle": "", "jour": 0, "creneau": "8h30-12h30", "groupes": ["B"], "freq": "impaire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 22, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 1, "creneau": "8h30-10h30", "groupes": ["B"], "freq": "toutes", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 23, "titre": "Infographie", "ens": "Guinchard C.", "salle": "s. 37a", "jour": 1, "creneau": "14h-18h", "groupes": ["B"], "freq": "paire", "annee": "A1", "semestre": "S1", "note": "9h30–12h30"},
+  {"id": 24, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 1, "creneau": "14h-18h", "groupes": ["B"], "freq": "impaire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 25, "titre": "Design Textile – Souvenir", "ens": "Noir V.", "salle": "", "jour": 2, "creneau": "8h30-12h30", "groupes": ["B"], "freq": "paire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 26, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 2, "creneau": "8h30-12h30", "groupes": ["B"], "freq": "impaire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 27, "titre": "Dessin / Peinture", "ens": "Yu Chen Ni", "salle": "s. 59", "jour": 3, "creneau": "8h30-12h30", "groupes": ["B"], "freq": "paire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 28, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 3, "creneau": "8h30-12h30", "groupes": ["B"], "freq": "impaire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 29, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 3, "creneau": "14h-18h", "groupes": ["B"], "freq": "paire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 30, "titre": "Dessin / Peinture", "ens": "Yu Chen Ni", "salle": "s. 59", "jour": 3, "creneau": "14h-18h", "groupes": ["B"], "freq": "impaire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 31, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 4, "creneau": "8h30-12h30", "groupes": ["B"], "freq": "paire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 32, "titre": "Volume", "ens": "Létang O.", "salle": "", "jour": 4, "creneau": "8h30-12h30", "groupes": ["B"], "freq": "impaire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 40, "titre": "Vidéo - Art Practice in English", "ens": "Byskov A. + Toutevoix G.", "salle": "s. 33", "jour": 0, "creneau": "8h30-12h30", "groupes": ["C"], "freq": "paire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 41, "titre": "Sérigraphie", "ens": "Savioz C. + Morel C.", "salle": "s. 13.08", "jour": 0, "creneau": "8h30-12h30", "groupes": ["C"], "freq": "impaire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 42, "titre": "Sérigraphie", "ens": "Savioz C. + Morel C.", "salle": "s. 13.08", "jour": 0, "creneau": "14h-18h", "groupes": ["C"], "freq": "paire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 43, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 0, "creneau": "14h-18h", "groupes": ["C"], "freq": "impaire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 44, "titre": "Gravures et images imprimées", "ens": "Rousset I. + Vialet E.", "salle": "s. 14", "jour": 1, "creneau": "8h30-12h30", "groupes": ["C"], "freq": "paire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 45, "titre": "Infographie", "ens": "Guinchard C.", "salle": "s. 37a", "jour": 1, "creneau": "8h30-12h30", "groupes": ["C"], "freq": "impaire", "annee": "A1", "semestre": "S1", "note": "9h30–12h30"},
+  {"id": 46, "titre": "Impressions sonores", "ens": "Jeannin B. + Morel C. + Savioz C.", "salle": "", "jour": 1, "creneau": "14h-18h", "groupes": ["C"], "freq": "paire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 47, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 1, "creneau": "14h-18h", "groupes": ["C"], "freq": "impaire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 48, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 2, "creneau": "8h30-12h30", "groupes": ["C"], "freq": "toutes", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 51, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 3, "creneau": "8h30-12h30", "groupes": ["C"], "freq": "paire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 52, "titre": "Dessin / Peinture", "ens": "Yu Chen Ni", "salle": "s. 59", "jour": 3, "creneau": "8h30-12h30", "groupes": ["C"], "freq": "impaire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 53, "titre": "Dessin / Peinture", "ens": "Yu Chen Ni", "salle": "s. 59", "jour": 3, "creneau": "14h-18h", "groupes": ["C"], "freq": "paire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 54, "titre": "In Situ / Ex Situ", "ens": "Immelé A.", "salle": "", "jour": 3, "creneau": "14h-18h", "groupes": ["C"], "freq": "impaire", "annee": "A1", "semestre": "S1", "note": "RDV Photographie"},
+  {"id": 55, "titre": "Histoire et culture du Design", "ens": "Doze P.", "salle": "", "jour": 4, "creneau": "8h30-10h30", "groupes": ["C", "D"], "freq": "toutes", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 60, "titre": "Sérigraphie", "ens": "Savioz C. + Morel C.", "salle": "s. 13.08", "jour": 0, "creneau": "8h30-12h30", "groupes": ["D"], "freq": "paire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 61, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 0, "creneau": "8h30-12h30", "groupes": ["D"], "freq": "impaire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 62, "titre": "Video - Art practice in English", "ens": "Byskov A. + Toutevoix G.", "salle": "s. 33", "jour": 0, "creneau": "14h-18h", "groupes": ["D"], "freq": "paire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 63, "titre": "Sérigraphie", "ens": "Savioz C. + Morel C.", "salle": "s. 13.08", "jour": 0, "creneau": "14h-18h", "groupes": ["D"], "freq": "impaire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 64, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 1, "creneau": "8h30-12h30", "groupes": ["D"], "freq": "paire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 65, "titre": "Gravures et images imprimées", "ens": "Rousset I. + Vialet E.", "salle": "s. 14", "jour": 1, "creneau": "8h30-12h30", "groupes": ["D"], "freq": "impaire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 66, "titre": "Impressions sonores", "ens": "Jeannin B. + Morel C. + Savioz C.", "salle": "", "jour": 1, "creneau": "14h-18h", "groupes": ["D"], "freq": "paire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 67, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 1, "creneau": "14h-18h", "groupes": ["D"], "freq": "impaire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 68, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 2, "creneau": "8h30-12h30", "groupes": ["D"], "freq": "toutes", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 69, "titre": "Dessin / Peinture", "ens": "Yu Chen Ni", "salle": "s. 59", "jour": 3, "creneau": "8h30-12h30", "groupes": ["D"], "freq": "paire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 70, "titre": "Infographie", "ens": "Guinchard C.", "salle": "s. 37a", "jour": 3, "creneau": "8h30-12h30", "groupes": ["D"], "freq": "impaire", "annee": "A1", "semestre": "S1", "note": "9h30–12h30"},
+  {"id": 71, "titre": "In Situ / Ex Situ", "ens": "Immelé A.", "salle": "", "jour": 3, "creneau": "14h-18h", "groupes": ["D"], "freq": "paire", "annee": "A1", "semestre": "S1", "note": "RDV Photographie"},
+  {"id": 72, "titre": "Dessin / Peinture", "ens": "Yu Chen Ni", "salle": "s. 59", "jour": 3, "creneau": "14h-18h", "groupes": ["D"], "freq": "impaire", "annee": "A1", "semestre": "S1", "note": ""},
+  {"id": 101, "titre": "Vidéo - Art Practice in English", "ens": "Byskov A. + Toutevoix G.", "salle": "s. 33", "jour": 0, "creneau": "8h30-12h30", "groupes": ["A"], "freq": "paire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 102, "titre": "Sérigraphie", "ens": "Savioz C. + Morel C.", "salle": "s. 13.08", "jour": 0, "creneau": "8h30-12h30", "groupes": ["A"], "freq": "impaire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 103, "titre": "Gravures et images imprimées", "ens": "Rousset I. + Vialet E.", "salle": "s. 14", "jour": 1, "creneau": "8h30-12h30", "groupes": ["A"], "freq": "paire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 104, "titre": "Infographie", "ens": "Guinchard C.", "salle": "s. 37a", "jour": 1, "creneau": "8h30-12h30", "groupes": ["A"], "freq": "impaire", "annee": "A1", "semestre": "S2", "note": "9h30–12h30"},
+  {"id": 105, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 2, "creneau": "8h30-12h30", "groupes": ["A"], "freq": "toutes", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 106, "titre": "Histoire de l'Art", "ens": "Bergeret S.", "salle": "s. 69", "jour": 2, "creneau": "14h-16h", "groupes": ["A", "B", "C", "D"], "freq": "toutes", "annee": "A1", "semestre": "S2", "note": "13h30–15h30"},
+  {"id": 107, "titre": "Esthétique de l'Art", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "16h-18h", "groupes": ["A", "B", "C", "D"], "freq": "toutes", "annee": "A1", "semestre": "S2", "note": "15h30–17h30"},
+  {"id": 108, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 3, "creneau": "8h30-12h30", "groupes": ["A"], "freq": "paire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 109, "titre": "Dessin / Peinture", "ens": "Yu Chen Ni", "salle": "s. 59", "jour": 3, "creneau": "8h30-12h30", "groupes": ["A"], "freq": "impaire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 110, "titre": "Histoire et culture du Design", "ens": "Doze P.", "salle": "", "jour": 4, "creneau": "8h30-10h30", "groupes": ["A", "B"], "freq": "toutes", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 111, "titre": "Sérigraphie", "ens": "Savioz C. + Morel C.", "salle": "s. 13.08", "jour": 0, "creneau": "14h-16h", "groupes": ["A"], "freq": "paire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 112, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 0, "creneau": "16h-18h", "groupes": ["A"], "freq": "impaire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 113, "titre": "Impressions sonores", "ens": "Jeannin B. + Morel C. + Savioz C.", "salle": "", "jour": 1, "creneau": "14h-16h", "groupes": ["A"], "freq": "paire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 114, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 1, "creneau": "16h-18h", "groupes": ["A"], "freq": "impaire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 115, "titre": "Dessin / Peinture", "ens": "Yu Chen Ni", "salle": "s. 59", "jour": 3, "creneau": "14h-18h", "groupes": ["A"], "freq": "paire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 116, "titre": "In Situ / Ex Situ", "ens": "Immelé A.", "salle": "", "jour": 3, "creneau": "14h-18h", "groupes": ["A"], "freq": "impaire", "annee": "A1", "semestre": "S2", "note": "RDV Photographie"},
+  {"id": 120, "titre": "Sérigraphie", "ens": "Savioz C. + Morel C.", "salle": "s. 13.08", "jour": 0, "creneau": "8h30-12h30", "groupes": ["B"], "freq": "paire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 121, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 0, "creneau": "8h30-12h30", "groupes": ["B"], "freq": "impaire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 122, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 1, "creneau": "8h30-10h30", "groupes": ["B"], "freq": "paire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 123, "titre": "Gravures et images imprimées", "ens": "Rousset I. + Vialet E.", "salle": "s. 13", "jour": 1, "creneau": "10h30-12h30", "groupes": ["B"], "freq": "paire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 124, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 1, "creneau": "10h30-12h30", "groupes": ["B"], "freq": "impaire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 125, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 2, "creneau": "8h30-12h30", "groupes": ["B"], "freq": "toutes", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 126, "titre": "Dessin / Peinture", "ens": "Yu Chen Ni", "salle": "s. 59", "jour": 3, "creneau": "8h30-10h30", "groupes": ["B"], "freq": "paire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 127, "titre": "Infographie", "ens": "Guinchard C.", "salle": "s. 37a", "jour": 3, "creneau": "8h30-12h30", "groupes": ["B"], "freq": "impaire", "annee": "A1", "semestre": "S2", "note": "9h30–12h30"},
+  {"id": 128, "titre": "Video - Art practice in English", "ens": "Byskov A. + Toutevoix G.", "salle": "s. 33", "jour": 0, "creneau": "14h-16h", "groupes": ["B"], "freq": "paire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 129, "titre": "Sérigraphie", "ens": "Savioz C. + Morel C.", "salle": "s. 13.08", "jour": 0, "creneau": "16h-18h", "groupes": ["B"], "freq": "impaire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 130, "titre": "Impressions sonores", "ens": "Jeannin B. + Morel C. + Savioz C.", "salle": "", "jour": 1, "creneau": "14h-16h", "groupes": ["B"], "freq": "paire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 131, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 1, "creneau": "16h-18h", "groupes": ["B"], "freq": "impaire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 132, "titre": "In Situ / Ex Situ", "ens": "Immelé A.", "salle": "", "jour": 3, "creneau": "14h-16h", "groupes": ["B"], "freq": "paire", "annee": "A1", "semestre": "S2", "note": "RDV Photographie"},
+  {"id": 133, "titre": "Dessin / Peinture", "ens": "Yu Chen Ni", "salle": "s. 59", "jour": 3, "creneau": "16h-18h", "groupes": ["B"], "freq": "impaire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 140, "titre": "Volume", "ens": "Lemonnier B.", "salle": "", "jour": 0, "creneau": "8h30-12h30", "groupes": ["C"], "freq": "paire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 141, "titre": "Design", "ens": "Rieffel F.", "salle": "s. 13", "jour": 0, "creneau": "8h30-12h30", "groupes": ["C"], "freq": "impaire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 142, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 1, "creneau": "8h30-10h30", "groupes": ["C"], "freq": "toutes", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 143, "titre": "Théorie du Design", "ens": "Gluckin T.", "salle": "", "jour": 1, "creneau": "10h30-12h30", "groupes": ["C", "D"], "freq": "toutes", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 144, "titre": "Design Textile – Souvenir", "ens": "Noir V.", "salle": "", "jour": 2, "creneau": "8h30-10h30", "groupes": ["C"], "freq": "paire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 145, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 2, "creneau": "10h30-12h30", "groupes": ["C"], "freq": "impaire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 146, "titre": "Histoire de l'Art", "ens": "Bergeret S.", "salle": "s. 69", "jour": 2, "creneau": "14h-16h", "groupes": ["A", "B", "C", "D"], "freq": "toutes", "annee": "A1", "semestre": "S2", "note": "13h30–15h30"},
+  {"id": 147, "titre": "Esthétique de l'Art", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "16h-18h", "groupes": ["A", "B", "C", "D"], "freq": "toutes", "annee": "A1", "semestre": "S2", "note": "15h30–17h30"},
+  {"id": 148, "titre": "Infographie", "ens": "Guinchard C.", "salle": "s. 37a", "jour": 3, "creneau": "8h30-12h30", "groupes": ["C"], "freq": "paire", "annee": "A1", "semestre": "S2", "note": "9h30–12h30"},
+  {"id": 149, "titre": "Dessin / Peinture", "ens": "Yu Chen Ni", "salle": "s. 59", "jour": 3, "creneau": "8h30-12h30", "groupes": ["C"], "freq": "impaire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 150, "titre": "Dessin / Peinture", "ens": "Yu Chen Ni", "salle": "s. 59", "jour": 3, "creneau": "14h-16h", "groupes": ["C"], "freq": "paire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 151, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 3, "creneau": "16h-18h", "groupes": ["C"], "freq": "impaire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 152, "titre": "Volume", "ens": "Létang O.", "salle": "", "jour": 4, "creneau": "8h30-10h30", "groupes": ["C"], "freq": "paire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 153, "titre": "Art and Practice in English", "ens": "Inch Z.", "salle": "", "jour": 4, "creneau": "8h30-10h30", "groupes": ["C"], "freq": "impaire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 154, "titre": "Outils de production", "ens": "Huet C. + Finix A.", "salle": "", "jour": 4, "creneau": "14h-16h", "groupes": ["C", "D"], "freq": "toutes", "annee": "A1", "semestre": "S2", "note": "13h30–17h"},
+  {"id": 160, "titre": "Design", "ens": "Rieffel F.", "salle": "s. 13", "jour": 0, "creneau": "8h30-10h30", "groupes": ["D"], "freq": "paire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 161, "titre": "Volume", "ens": "Lemonnier B.", "salle": "", "jour": 0, "creneau": "10h30-12h30", "groupes": ["D"], "freq": "impaire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 162, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 1, "creneau": "8h30-10h30", "groupes": ["D"], "freq": "toutes", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 163, "titre": "Design Textile – Souvenir", "ens": "Noir V.", "salle": "", "jour": 2, "creneau": "8h30-10h30", "groupes": ["D"], "freq": "paire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 164, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 2, "creneau": "10h30-12h30", "groupes": ["D"], "freq": "impaire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 165, "titre": "Infographie", "ens": "Guinchard C.", "salle": "s. 37a", "jour": 1, "creneau": "14h-16h", "groupes": ["D"], "freq": "paire", "annee": "A1", "semestre": "S2", "note": "9h30–12h30"},
+  {"id": 166, "titre": "Art and Practice in English", "ens": "Inch Z.", "salle": "", "jour": 1, "creneau": "16h-18h", "groupes": ["D"], "freq": "impaire", "annee": "A1", "semestre": "S2", "note": "passe vendredi mat"},
+  {"id": 167, "titre": "Dessin / Peinture", "ens": "Yu Chen Ni", "salle": "s. 59", "jour": 3, "creneau": "8h30-10h30", "groupes": ["D"], "freq": "paire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 168, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 3, "creneau": "10h30-12h30", "groupes": ["D"], "freq": "impaire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 169, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 3, "creneau": "14h-16h", "groupes": ["D"], "freq": "paire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 170, "titre": "Dessin / Peinture", "ens": "Yu Chen Ni", "salle": "s. 59", "jour": 3, "creneau": "16h-18h", "groupes": ["D"], "freq": "impaire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 171, "titre": "In Situ / Ex Situ", "ens": "", "salle": "", "jour": 4, "creneau": "8h30-10h30", "groupes": ["D"], "freq": "paire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 172, "titre": "Volume", "ens": "Létang O.", "salle": "", "jour": 4, "creneau": "8h30-10h30", "groupes": ["D"], "freq": "impaire", "annee": "A1", "semestre": "S2", "note": ""},
+  {"id": 200, "titre": "Recherches personnelles", "ens": "", "salle": "", "jour": 0, "creneau": "8h30-12h30", "groupes": ["A2"], "freq": "paire", "annee": "A2-ART", "semestre": "S1", "note": ""},
+  {"id": 201, "titre": "Pratiques plastiques intermédia", "ens": "Étienne Y.", "salle": "s. 30+50", "jour": 0, "creneau": "8h30-12h30", "groupes": ["A2"], "freq": "impaire", "annee": "A2-ART", "semestre": "S1", "note": ""},
+  {"id": 202, "titre": "Vidéo - Art Practice in English", "ens": "Byskov A. + Toutevoix G.", "salle": "", "jour": 1, "creneau": "8h30-12h30", "groupes": ["A2"], "freq": "paire", "annee": "A2-ART", "semestre": "S1", "note": ""},
+  {"id": 204, "titre": "Histoire de l'Art", "ens": "Bergeret S.", "salle": "s. 69", "jour": 2, "creneau": "8h30-10h30", "groupes": ["A2"], "freq": "toutes", "annee": "A2-ART", "semestre": "S1", "note": ""},
+  {"id": 205, "titre": "Esthétique de l'Art", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "10h30-12h30", "groupes": ["A2"], "freq": "toutes", "annee": "A2-ART", "semestre": "S1", "note": ""},
+  {"id": 206, "titre": "Atelier d'écriture", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "14h-16h", "groupes": ["A2"], "freq": "toutes", "annee": "A2-ART", "semestre": "S1", "note": "13h30–15h30 · au choix"},
+  {"id": 207, "titre": "Atelier peinture transversal", "ens": "Fayard I.", "salle": "", "jour": 2, "creneau": "14h-18h", "groupes": ["A2"], "freq": "toutes", "annee": "A2-ART", "semestre": "S1", "note": "14h–18h · au choix"},
+  {"id": 208, "titre": "RDV Art practice in English", "ens": "Inch Z.", "salle": "", "jour": 2, "creneau": "14h-18h", "groupes": ["A2"], "freq": "impaire", "annee": "A2-ART", "semestre": "S1", "note": "14h–18h · au choix"},
+  {"id": 209, "titre": "Cordées de la réussite", "ens": "Lemonnier B.", "salle": "", "jour": 0, "creneau": "14h-18h", "groupes": ["A2"], "freq": "toutes", "annee": "A2-ART", "semestre": "S1", "note": ""},
+  {"id": 210, "titre": "Art imprimé et édition", "ens": "Rousset I.", "salle": "s. 25", "jour": 1, "creneau": "14h-18h", "groupes": ["A2"], "freq": "toutes", "annee": "A2-ART", "semestre": "S1", "note": "14h–18h · au choix"},
+  {"id": 211, "titre": "RDVs Livre objet / Objet livre", "ens": "Bergeret S.", "salle": "", "jour": 1, "creneau": "16h-18h", "groupes": ["A2"], "freq": "toutes", "annee": "A2-ART", "semestre": "S1", "note": "histoire de l'art"},
+  {"id": 212, "titre": "Recherches personnelles", "ens": "", "salle": "", "jour": 4, "creneau": "8h30-10h30", "groupes": ["A2"], "freq": "toutes", "annee": "A2-ART", "semestre": "S1", "note": ""},
+  {"id": 213, "titre": "Art et espace — Actes I", "ens": "Boyer É. + Immelé A.", "salle": "", "jour": 4, "creneau": "10h30-12h30", "groupes": ["A2"], "freq": "toutes", "annee": "A2-ART", "semestre": "S1", "note": "S1"},
+  {"id": 214, "titre": "Sédimentation(s)", "ens": "Immelé A.", "salle": "s. info+photo", "jour": 4, "creneau": "14h-16h", "groupes": ["A2"], "freq": "toutes", "annee": "A2-ART", "semestre": "S1", "note": "au choix"},
+  {"id": 220, "titre": "Recherches personnelles", "ens": "", "salle": "", "jour": 0, "creneau": "8h30-12h30", "groupes": ["A2"], "freq": "paire", "annee": "A2-ART", "semestre": "S2", "note": ""},
+  {"id": 221, "titre": "Pratiques plastiques intermédia", "ens": "Étienne Y.", "salle": "s. 30+50", "jour": 0, "creneau": "8h30-12h30", "groupes": ["A2"], "freq": "impaire", "annee": "A2-ART", "semestre": "S2", "note": ""},
+  {"id": 222, "titre": "Vidéo - Art Practice in English", "ens": "Byskov A. + Toutevoix G.", "salle": "", "jour": 1, "creneau": "8h30-12h30", "groupes": ["A2"], "freq": "paire", "annee": "A2-ART", "semestre": "S2", "note": ""},
+  {"id": 223, "titre": "Histoire de l'Art", "ens": "Bergeret S.", "salle": "s. 69", "jour": 2, "creneau": "8h30-10h30", "groupes": ["A2"], "freq": "toutes", "annee": "A2-ART", "semestre": "S2", "note": ""},
+  {"id": 224, "titre": "Esthétique de l'Art", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "10h30-12h30", "groupes": ["A2"], "freq": "toutes", "annee": "A2-ART", "semestre": "S2", "note": ""},
+  {"id": 225, "titre": "Atelier d'écriture", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "14h-16h", "groupes": ["A2"], "freq": "toutes", "annee": "A2-ART", "semestre": "S2", "note": "13h30–15h30 · au choix"},
+  {"id": 226, "titre": "Cordées de la réussite", "ens": "Lemonnier B.", "salle": "", "jour": 0, "creneau": "14h-16h", "groupes": ["A2"], "freq": "toutes", "annee": "A2-ART", "semestre": "S2", "note": ""},
+  {"id": 227, "titre": "Art imprimé et édition", "ens": "Rousset I.", "salle": "s. 25", "jour": 1, "creneau": "14h-18h", "groupes": ["A2"], "freq": "toutes", "annee": "A2-ART", "semestre": "S2", "note": "14h–18h · au choix"},
+  {"id": 228, "titre": "Recherches personnelles", "ens": "", "salle": "", "jour": 4, "creneau": "8h30-10h30", "groupes": ["A2"], "freq": "toutes", "annee": "A2-ART", "semestre": "S2", "note": ""},
+  {"id": 229, "titre": "Art et espace — Actes II", "ens": "Boyer É. + Immelé A.", "salle": "", "jour": 4, "creneau": "10h30-12h30", "groupes": ["A2"], "freq": "toutes", "annee": "A2-ART", "semestre": "S2", "note": "S2"},
+  {"id": 230, "titre": "Sédimentation(s)", "ens": "Immelé A.", "salle": "s. info+photo", "jour": 4, "creneau": "14h-16h", "groupes": ["A2"], "freq": "toutes", "annee": "A2-ART", "semestre": "S2", "note": "au choix"},
+  {"id": 300, "titre": "La frontière entre dessin et espace", "ens": "Yu Chen Ni + Finix A.", "salle": "", "jour": 0, "creneau": "8h30-12h30", "groupes": ["A3"], "freq": "toutes", "annee": "A3-ART", "semestre": "S1", "note": "au choix"},
+  {"id": 301, "titre": "Recherches personnelles", "ens": "", "salle": "", "jour": 0, "creneau": "14h-16h", "groupes": ["A3"], "freq": "toutes", "annee": "A3-ART", "semestre": "S1", "note": ""},
+  {"id": 302, "titre": "Recherches personnelles", "ens": "", "salle": "", "jour": 0, "creneau": "16h-18h", "groupes": ["A3"], "freq": "toutes", "annee": "A3-ART", "semestre": "S1", "note": ""},
+  {"id": 303, "titre": "Vidéo - Art Practice in English", "ens": "Byskov A. + Toutevoix G.", "salle": "", "jour": 1, "creneau": "8h30-12h30", "groupes": ["A3"], "freq": "paire", "annee": "A3-ART", "semestre": "S1", "note": ""},
+  {"id": 304, "titre": "Recherches personnelles", "ens": "", "salle": "", "jour": 1, "creneau": "10h30-12h30", "groupes": ["A3"], "freq": "impaire", "annee": "A3-ART", "semestre": "S1", "note": ""},
+  {"id": 305, "titre": "RDV écrit DNA", "ens": "Bergeret S.", "salle": "", "jour": 1, "creneau": "14h-16h", "groupes": ["A3"], "freq": "toutes", "annee": "A3-ART", "semestre": "S1", "note": "13h–14h"},
+  {"id": 306, "titre": "Recherches personnelles", "ens": "", "salle": "", "jour": 1, "creneau": "14h-16h", "groupes": ["A3"], "freq": "paire", "annee": "A3-ART", "semestre": "S1", "note": ""},
+  {"id": 307, "titre": "RDV de suivi de projets", "ens": "Étienne Y.", "salle": "", "jour": 1, "creneau": "16h-18h", "groupes": ["A3"], "freq": "impaire", "annee": "A3-ART", "semestre": "S1", "note": ""},
+  {"id": 308, "titre": "Esthétique de l'Art", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "8h30-10h30", "groupes": ["A3"], "freq": "toutes", "annee": "A3-ART", "semestre": "S1", "note": ""},
+  {"id": 309, "titre": "Histoire de l'Art", "ens": "Bergeret S.", "salle": "s. 69", "jour": 2, "creneau": "10h30-12h30", "groupes": ["A3"], "freq": "toutes", "annee": "A3-ART", "semestre": "S1", "note": ""},
+  {"id": 310, "titre": "Atelier d'écriture", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "14h-16h", "groupes": ["A3"], "freq": "toutes", "annee": "A3-ART", "semestre": "S1", "note": "13h30–15h30 · au choix"},
+  {"id": 311, "titre": "RDV écrit DNA", "ens": "Bergeret S.", "salle": "", "jour": 2, "creneau": "16h-18h", "groupes": ["A3"], "freq": "toutes", "annee": "A3-ART", "semestre": "S1", "note": "15h30–16h30"},
+  {"id": 312, "titre": "Atelier peinture transversal", "ens": "Fayard I.", "salle": "", "jour": 2, "creneau": "14h-18h", "groupes": ["A3"], "freq": "toutes", "annee": "A3-ART", "semestre": "S1", "note": "14h–18h · au choix"},
+  {"id": 313, "titre": "RDV suivi de projets DNA", "ens": "Immelé A.", "salle": "s. 33", "jour": 3, "creneau": "8h30-10h30", "groupes": ["A3"], "freq": "toutes", "annee": "A3-ART", "semestre": "S1", "note": "8h30–10h30"},
+  {"id": 314, "titre": "RDV Art practice in English", "ens": "Inch Z.", "salle": "", "jour": 3, "creneau": "14h-18h", "groupes": ["A3"], "freq": "toutes", "annee": "A3-ART", "semestre": "S1", "note": "14h–18h · au choix"},
+  {"id": 315, "titre": "Suivi de projets DNA", "ens": "Boyer É.", "salle": "", "jour": 4, "creneau": "8h30-12h30", "groupes": ["A3"], "freq": "toutes", "annee": "A3-ART", "semestre": "S1", "note": "8h30–12h30"},
+  {"id": 316, "titre": "Recherches personnelles", "ens": "", "salle": "", "jour": 4, "creneau": "10h30-12h30", "groupes": ["A3"], "freq": "toutes", "annee": "A3-ART", "semestre": "S1", "note": ""},
+  {"id": 317, "titre": "Formation du spectateur", "ens": "Boyer É.", "salle": "", "jour": 4, "creneau": "16h-18h", "groupes": ["A3"], "freq": "toutes", "annee": "A3-ART", "semestre": "S1", "note": "S1"},
+  {"id": 320, "titre": "La frontière entre dessin et espace", "ens": "Yu Chen Ni + Finix A.", "salle": "", "jour": 0, "creneau": "8h30-12h30", "groupes": ["A3"], "freq": "toutes", "annee": "A3-ART", "semestre": "S2", "note": "au choix"},
+  {"id": 321, "titre": "Vidéo - Art Practice in English", "ens": "Byskov A. + Toutevoix G.", "salle": "", "jour": 1, "creneau": "8h30-12h30", "groupes": ["A3"], "freq": "paire", "annee": "A3-ART", "semestre": "S2", "note": ""},
+  {"id": 322, "titre": "RDV de suivi de projets", "ens": "Étienne Y.", "salle": "", "jour": 1, "creneau": "16h-18h", "groupes": ["A3"], "freq": "impaire", "annee": "A3-ART", "semestre": "S2", "note": ""},
+  {"id": 323, "titre": "Esthétique de l'Art", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "8h30-10h30", "groupes": ["A3"], "freq": "toutes", "annee": "A3-ART", "semestre": "S2", "note": ""},
+  {"id": 324, "titre": "Histoire de l'Art", "ens": "Bergeret S.", "salle": "s. 69", "jour": 2, "creneau": "10h30-12h30", "groupes": ["A3"], "freq": "toutes", "annee": "A3-ART", "semestre": "S2", "note": ""},
+  {"id": 325, "titre": "Atelier d'écriture", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "14h-16h", "groupes": ["A3"], "freq": "toutes", "annee": "A3-ART", "semestre": "S2", "note": "13h30–15h30 · au choix"},
+  {"id": 326, "titre": "RDV suivi de projets DNA", "ens": "Immelé A.", "salle": "s. 33", "jour": 3, "creneau": "8h30-10h30", "groupes": ["A3"], "freq": "toutes", "annee": "A3-ART", "semestre": "S2", "note": ""},
+  {"id": 327, "titre": "Suivi de projets DNA", "ens": "Boyer É.", "salle": "", "jour": 4, "creneau": "8h30-12h30", "groupes": ["A3"], "freq": "toutes", "annee": "A3-ART", "semestre": "S2", "note": "8h30–12h30"},
+  {"id": 400, "titre": "La frontière entre dessin et espace", "ens": "Yu Chen Ni + Finix A.", "salle": "", "jour": 0, "creneau": "8h30-12h30", "groupes": ["A4"], "freq": "toutes", "annee": "A4-ART", "semestre": "S1", "note": "au choix"},
+  {"id": 401, "titre": "Recherches personnelles", "ens": "", "salle": "", "jour": 0, "creneau": "14h-16h", "groupes": ["A4"], "freq": "toutes", "annee": "A4-ART", "semestre": "S1", "note": ""},
+  {"id": 402, "titre": "Flat to fat", "ens": "Lemonnier B.", "salle": "s. 20", "jour": 1, "creneau": "8h30-12h30", "groupes": ["A4"], "freq": "toutes", "annee": "A4-ART", "semestre": "S1", "note": "8h30–12h30 · au choix"},
+  {"id": 403, "titre": "RDV mémoire et projets", "ens": "Game J.", "salle": "", "jour": 1, "creneau": "10h30-12h30", "groupes": ["A4"], "freq": "toutes", "annee": "A4-ART", "semestre": "S1", "note": "10h30–13h"},
+  {"id": 404, "titre": "RDV suivi de projets", "ens": "Fayard I.", "salle": "", "jour": 1, "creneau": "10h30-12h30", "groupes": ["A4"], "freq": "toutes", "annee": "A4-ART", "semestre": "S1", "note": "10h30–12h30"},
+  {"id": 405, "titre": "Vidéo - Art Practice in English", "ens": "Byskov A. + Toutevoix G.", "salle": "", "jour": 1, "creneau": "14h-16h", "groupes": ["A4"], "freq": "paire", "annee": "A4-ART", "semestre": "S1", "note": ""},
+  {"id": 406, "titre": "RDV mémoire et projets", "ens": "Game J.", "salle": "", "jour": 1, "creneau": "14h-18h", "groupes": ["A4"], "freq": "toutes", "annee": "A4-ART", "semestre": "S1", "note": "14h30–17h hebdo"},
+  {"id": 407, "titre": "Atelier de parole publique", "ens": "Game J.", "salle": "Amphithéâtre", "jour": 1, "creneau": "16h-18h", "groupes": ["A4"], "freq": "toutes", "annee": "A4-ART", "semestre": "S1", "note": "17h–19h"},
+  {"id": 408, "titre": "RDV suivi de projets", "ens": "Fayard I.", "salle": "", "jour": 2, "creneau": "8h30-12h30", "groupes": ["A4"], "freq": "paire", "annee": "A4-ART", "semestre": "S1", "note": "8h30–12h30"},
+  {"id": 409, "titre": "Story // Telling — Staging image", "ens": "Inch Z.", "salle": "", "jour": 2, "creneau": "10h30-12h30", "groupes": ["A4"], "freq": "toutes", "annee": "A4-ART", "semestre": "S1", "note": "Framing movement · IMPAIRE"},
+  {"id": 410, "titre": "Atelier d'écriture", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "14h-16h", "groupes": ["A4"], "freq": "toutes", "annee": "A4-ART", "semestre": "S1", "note": "13h–15h30 · au choix"},
+  {"id": 411, "titre": "RDV suivi de projets", "ens": "Fayard I.", "salle": "", "jour": 2, "creneau": "14h-16h", "groupes": ["A4"], "freq": "toutes", "annee": "A4-ART", "semestre": "S1", "note": ""},
+  {"id": 412, "titre": "RDV mémoire et suivi de projets", "ens": "Immelé A.", "salle": "", "jour": 3, "creneau": "8h30-10h30", "groupes": ["A4"], "freq": "toutes", "annee": "A4-ART", "semestre": "S1", "note": ""},
+  {"id": 413, "titre": "Expo Hors les murs — Kunsthalle", "ens": "Immelé A. + Boyer É. + Inch Z. + Jeannin B.", "salle": "", "jour": 3, "creneau": "8h30-12h30", "groupes": ["A4"], "freq": "toutes", "annee": "A4-ART", "semestre": "S1", "note": ""},
+  {"id": 414, "titre": "Suivi de projets", "ens": "Boyer É.", "salle": "", "jour": 3, "creneau": "16h-18h", "groupes": ["A4"], "freq": "toutes", "annee": "A4-ART", "semestre": "S1", "note": ""},
+  {"id": 415, "titre": "RDV suivi de mémoire", "ens": "Boyer É.", "salle": "", "jour": 3, "creneau": "18h-20h", "groupes": ["A4"], "freq": "toutes", "annee": "A4-ART", "semestre": "S1", "note": ""},
+  {"id": 416, "titre": "RDV suivi Diplômes", "ens": "Vialet E.", "salle": "", "jour": 4, "creneau": "8h30-12h30", "groupes": ["A4"], "freq": "paire", "annee": "A4-ART", "semestre": "S1", "note": "8h30–12h30"},
+  {"id": 417, "titre": "RDV suivi Diplômes et mémoire", "ens": "Immelé A. + Boyer É.", "salle": "", "jour": 4, "creneau": "8h30-10h30", "groupes": ["A4"], "freq": "toutes", "annee": "A4-ART", "semestre": "S1", "note": "8h30–10h30"},
+  {"id": 418, "titre": "RDV impressions et productions numériques", "ens": "Vialet E.", "salle": "", "jour": 4, "creneau": "14h-16h", "groupes": ["A4"], "freq": "paire", "annee": "A4-ART", "semestre": "S1", "note": ""},
+  {"id": 419, "titre": "Sédimentation(s) Photo", "ens": "Immelé A.", "salle": "s. info+photo", "jour": 4, "creneau": "14h-18h", "groupes": ["A4"], "freq": "toutes", "annee": "A4-ART", "semestre": "S1", "note": "au choix"},
+  {"id": 430, "titre": "La frontière entre dessin et espace", "ens": "Yu Chen Ni + Finix A.", "salle": "", "jour": 0, "creneau": "8h30-12h30", "groupes": ["A4"], "freq": "toutes", "annee": "A4-ART", "semestre": "S2", "note": "au choix"},
+  {"id": 431, "titre": "Flat to fat", "ens": "Lemonnier B.", "salle": "s. 20", "jour": 1, "creneau": "8h30-12h30", "groupes": ["A4"], "freq": "toutes", "annee": "A4-ART", "semestre": "S2", "note": "8h30–12h30 · au choix"},
+  {"id": 432, "titre": "Vidéo - Art Practice in English", "ens": "Byskov A. + Toutevoix G.", "salle": "", "jour": 1, "creneau": "14h-16h", "groupes": ["A4"], "freq": "paire", "annee": "A4-ART", "semestre": "S2", "note": ""},
+  {"id": 433, "titre": "RDV mémoire et projets", "ens": "Game J.", "salle": "", "jour": 1, "creneau": "14h-18h", "groupes": ["A4"], "freq": "toutes", "annee": "A4-ART", "semestre": "S2", "note": "14h30–17h hebdo"},
+  {"id": 434, "titre": "Atelier de parole publique", "ens": "Game J.", "salle": "Amphithéâtre", "jour": 1, "creneau": "16h-18h", "groupes": ["A4"], "freq": "toutes", "annee": "A4-ART", "semestre": "S2", "note": "17h–19h"},
+  {"id": 435, "titre": "Atelier d'écriture", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "14h-16h", "groupes": ["A4"], "freq": "toutes", "annee": "A4-ART", "semestre": "S2", "note": "13h–15h30 · au choix"},
+  {"id": 436, "titre": "RDV mémoire et suivi de projets", "ens": "Immelé A.", "salle": "", "jour": 3, "creneau": "8h30-10h30", "groupes": ["A4"], "freq": "toutes", "annee": "A4-ART", "semestre": "S2", "note": ""},
+  {"id": 437, "titre": "Suivi de projets", "ens": "Boyer É.", "salle": "", "jour": 3, "creneau": "16h-18h", "groupes": ["A4"], "freq": "toutes", "annee": "A4-ART", "semestre": "S2", "note": ""},
+  {"id": 438, "titre": "RDV suivi Diplômes", "ens": "Vialet E.", "salle": "", "jour": 4, "creneau": "8h30-12h30", "groupes": ["A4"], "freq": "paire", "annee": "A4-ART", "semestre": "S2", "note": "8h30–12h30"},
+  {"id": 439, "titre": "RDV impressions et productions numériques", "ens": "Vialet E.", "salle": "", "jour": 4, "creneau": "14h-16h", "groupes": ["A4"], "freq": "paire", "annee": "A4-ART", "semestre": "S2", "note": ""},
+  {"id": 440, "titre": "Sédimentation(s) Photo", "ens": "Immelé A.", "salle": "s. info+photo", "jour": 4, "creneau": "14h-18h", "groupes": ["A4"], "freq": "toutes", "annee": "A4-ART", "semestre": "S2", "note": "au choix"},
+  {"id": 500, "titre": "La frontière entre dessin et espace", "ens": "Yu Chen Ni + Finix A.", "salle": "", "jour": 0, "creneau": "8h30-12h30", "groupes": ["A5"], "freq": "toutes", "annee": "A5-ART", "semestre": "S1", "note": "au choix"},
+  {"id": 501, "titre": "Recherches personnelles", "ens": "", "salle": "", "jour": 0, "creneau": "14h-16h", "groupes": ["A5"], "freq": "toutes", "annee": "A5-ART", "semestre": "S1", "note": ""},
+  {"id": 502, "titre": "Flat to fat", "ens": "Lemonnier B.", "salle": "s. 20", "jour": 1, "creneau": "8h30-12h30", "groupes": ["A5"], "freq": "toutes", "annee": "A5-ART", "semestre": "S1", "note": "8h30–12h30 · au choix"},
+  {"id": 503, "titre": "RDV mémoire et projets", "ens": "Game J.", "salle": "", "jour": 1, "creneau": "10h30-12h30", "groupes": ["A5"], "freq": "toutes", "annee": "A5-ART", "semestre": "S1", "note": "10h30–13h"},
+  {"id": 504, "titre": "RDV suivi de projets", "ens": "Fayard I.", "salle": "", "jour": 1, "creneau": "10h30-12h30", "groupes": ["A5"], "freq": "toutes", "annee": "A5-ART", "semestre": "S1", "note": "10h30–12h30"},
+  {"id": 505, "titre": "Vidéo - Art Practice in English", "ens": "Byskov A. + Toutevoix G.", "salle": "", "jour": 1, "creneau": "14h-16h", "groupes": ["A5"], "freq": "paire", "annee": "A5-ART", "semestre": "S1", "note": "au choix"},
+  {"id": 506, "titre": "RDV mémoire et projets", "ens": "Game J.", "salle": "", "jour": 1, "creneau": "14h-18h", "groupes": ["A5"], "freq": "toutes", "annee": "A5-ART", "semestre": "S1", "note": "14h30–17h hebdo"},
+  {"id": 507, "titre": "Atelier de parole publique", "ens": "Game J.", "salle": "Amphithéâtre", "jour": 1, "creneau": "16h-18h", "groupes": ["A5"], "freq": "toutes", "annee": "A5-ART", "semestre": "S1", "note": "17h–19h"},
+  {"id": 508, "titre": "RDV suivi de projets", "ens": "Fayard I.", "salle": "", "jour": 2, "creneau": "8h30-12h30", "groupes": ["A5"], "freq": "paire", "annee": "A5-ART", "semestre": "S1", "note": "8h30–12h30"},
+  {"id": 509, "titre": "Story // Telling — Staging image", "ens": "Inch Z.", "salle": "", "jour": 2, "creneau": "10h30-12h30", "groupes": ["A5"], "freq": "impaire", "annee": "A5-ART", "semestre": "S1", "note": "Framing movement · au choix"},
+  {"id": 510, "titre": "Atelier d'écriture", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "14h-16h", "groupes": ["A5"], "freq": "toutes", "annee": "A5-ART", "semestre": "S1", "note": "13h–15h30 · au choix"},
+  {"id": 511, "titre": "RDV suivi de projets", "ens": "Fayard I.", "salle": "", "jour": 2, "creneau": "14h-16h", "groupes": ["A5"], "freq": "toutes", "annee": "A5-ART", "semestre": "S1", "note": ""},
+  {"id": 512, "titre": "RDV mémoire et suivi de projets", "ens": "Immelé A.", "salle": "", "jour": 3, "creneau": "8h30-10h30", "groupes": ["A5"], "freq": "toutes", "annee": "A5-ART", "semestre": "S1", "note": ""},
+  {"id": 513, "titre": "Expo Hors les murs — Kunsthalle", "ens": "Immelé A. + Boyer É. + Inch Z. + Jeannin B.", "salle": "", "jour": 3, "creneau": "8h30-12h30", "groupes": ["A5"], "freq": "toutes", "annee": "A5-ART", "semestre": "S1", "note": "au choix"},
+  {"id": 514, "titre": "Préparation DNSEP", "ens": "Boyer É.", "salle": "", "jour": 3, "creneau": "14h-16h", "groupes": ["A5"], "freq": "toutes", "annee": "A5-ART", "semestre": "S1", "note": ""},
+  {"id": 515, "titre": "Suivi de projets", "ens": "Boyer É.", "salle": "", "jour": 3, "creneau": "16h-18h", "groupes": ["A5"], "freq": "toutes", "annee": "A5-ART", "semestre": "S1", "note": ""},
+  {"id": 516, "titre": "RDV suivi de mémoire", "ens": "Boyer É.", "salle": "", "jour": 3, "creneau": "18h-20h", "groupes": ["A5"], "freq": "toutes", "annee": "A5-ART", "semestre": "S1", "note": ""},
+  {"id": 517, "titre": "RDV suivi Diplômes", "ens": "Vialet E.", "salle": "", "jour": 4, "creneau": "8h30-12h30", "groupes": ["A5"], "freq": "paire", "annee": "A5-ART", "semestre": "S1", "note": "8h30–12h30"},
+  {"id": 518, "titre": "RDV suivi Diplômes et mémoire", "ens": "Immelé A. + Boyer É.", "salle": "", "jour": 4, "creneau": "8h30-10h30", "groupes": ["A5"], "freq": "toutes", "annee": "A5-ART", "semestre": "S1", "note": "8h30–10h30"},
+  {"id": 519, "titre": "RDV impressions et productions numériques", "ens": "Vialet E.", "salle": "", "jour": 4, "creneau": "14h-16h", "groupes": ["A5"], "freq": "paire", "annee": "A5-ART", "semestre": "S1", "note": ""},
+  {"id": 520, "titre": "Sédimentation(s) Photo", "ens": "Immelé A.", "salle": "s. info+photo", "jour": 4, "creneau": "14h-18h", "groupes": ["A5"], "freq": "toutes", "annee": "A5-ART", "semestre": "S1", "note": "au choix"},
+  {"id": 530, "titre": "La frontière entre dessin et espace", "ens": "Yu Chen Ni + Finix A.", "salle": "", "jour": 0, "creneau": "8h30-12h30", "groupes": ["A5"], "freq": "toutes", "annee": "A5-ART", "semestre": "S2", "note": "au choix"},
+  {"id": 531, "titre": "Flat to fat", "ens": "Lemonnier B.", "salle": "s. 20", "jour": 1, "creneau": "8h30-12h30", "groupes": ["A5"], "freq": "toutes", "annee": "A5-ART", "semestre": "S2", "note": "8h30–12h30 · au choix"},
+  {"id": 532, "titre": "Vidéo - Art Practice in English", "ens": "Byskov A. + Toutevoix G.", "salle": "", "jour": 1, "creneau": "14h-16h", "groupes": ["A5"], "freq": "paire", "annee": "A5-ART", "semestre": "S2", "note": "au choix"},
+  {"id": 533, "titre": "RDV mémoire et projets", "ens": "Game J.", "salle": "", "jour": 1, "creneau": "14h-18h", "groupes": ["A5"], "freq": "toutes", "annee": "A5-ART", "semestre": "S2", "note": "14h30–17h hebdo"},
+  {"id": 534, "titre": "Atelier de parole publique", "ens": "Game J.", "salle": "Amphithéâtre", "jour": 1, "creneau": "16h-18h", "groupes": ["A5"], "freq": "toutes", "annee": "A5-ART", "semestre": "S2", "note": "17h–19h"},
+  {"id": 535, "titre": "Atelier d'écriture", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "14h-16h", "groupes": ["A5"], "freq": "toutes", "annee": "A5-ART", "semestre": "S2", "note": "13h–15h30 · au choix"},
+  {"id": 536, "titre": "RDV mémoire et suivi de projets", "ens": "Immelé A.", "salle": "", "jour": 3, "creneau": "8h30-10h30", "groupes": ["A5"], "freq": "toutes", "annee": "A5-ART", "semestre": "S2", "note": ""},
+  {"id": 537, "titre": "Préparation DNSEP", "ens": "Boyer É.", "salle": "", "jour": 3, "creneau": "14h-16h", "groupes": ["A5"], "freq": "toutes", "annee": "A5-ART", "semestre": "S2", "note": ""},
+  {"id": 538, "titre": "Suivi de projets", "ens": "Boyer É.", "salle": "", "jour": 3, "creneau": "16h-18h", "groupes": ["A5"], "freq": "toutes", "annee": "A5-ART", "semestre": "S2", "note": ""},
+  {"id": 539, "titre": "RDV suivi Diplômes", "ens": "Vialet E.", "salle": "", "jour": 4, "creneau": "8h30-12h30", "groupes": ["A5"], "freq": "paire", "annee": "A5-ART", "semestre": "S2", "note": "8h30–12h30"},
+  {"id": 540, "titre": "RDV impressions et productions numériques", "ens": "Vialet E.", "salle": "", "jour": 4, "creneau": "14h-16h", "groupes": ["A5"], "freq": "paire", "annee": "A5-ART", "semestre": "S2", "note": ""},
+  {"id": 541, "titre": "Sédimentation(s) Photo", "ens": "Immelé A.", "salle": "s. info+photo", "jour": 4, "creneau": "14h-18h", "groupes": ["A5"], "freq": "toutes", "annee": "A5-ART", "semestre": "S2", "note": "au choix"},
+  {"id": 600, "titre": "Design Textile", "ens": "Spoolder M.", "salle": "s. 52", "jour": 0, "creneau": "8h30-10h30", "groupes": ["A2DT"], "freq": "toutes", "annee": "A2-DT", "semestre": "S1", "note": ""},
+  {"id": 601, "titre": "Dessin", "ens": "Yu Chen Ni", "salle": "s. 59", "jour": 0, "creneau": "14h-18h", "groupes": ["A2DT"], "freq": "toutes", "annee": "A2-DT", "semestre": "S1", "note": "14h–18h"},
+  {"id": 602, "titre": "Typographie", "ens": "Ballmer T.", "salle": "s. 59", "jour": 1, "creneau": "8h30-10h30", "groupes": ["A2DT"], "freq": "toutes", "annee": "A2-DT", "semestre": "S1", "note": ""},
+  {"id": 603, "titre": "Théorie du Design", "ens": "Gluckin T.", "salle": "s. 69", "jour": 1, "creneau": "14h-16h", "groupes": ["A2DT"], "freq": "toutes", "annee": "A2-DT", "semestre": "S1", "note": "14h–16h"},
+  {"id": 604, "titre": "Livre objet / Objet-livre", "ens": "Bergeret S.", "salle": "", "jour": 1, "creneau": "16h-18h", "groupes": ["A2DT"], "freq": "paire", "annee": "A2-DT", "semestre": "S1", "note": ""},
+  {"id": 605, "titre": "RDV suivi de projet", "ens": "Étienne Y.", "salle": "", "jour": 1, "creneau": "16h-18h", "groupes": ["A2DT"], "freq": "impaire", "annee": "A2-DT", "semestre": "S1", "note": ""},
+  {"id": 606, "titre": "Histoire de l'Art", "ens": "Bergeret S.", "salle": "s. 69", "jour": 2, "creneau": "8h30-10h30", "groupes": ["A2DT"], "freq": "toutes", "annee": "A2-DT", "semestre": "S1", "note": ""},
+  {"id": 607, "titre": "Esthétique de l'Art", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "10h30-12h30", "groupes": ["A2DT"], "freq": "toutes", "annee": "A2-DT", "semestre": "S1", "note": ""},
+  {"id": 608, "titre": "Atelier d'écriture", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "14h-16h", "groupes": ["A2DT"], "freq": "toutes", "annee": "A2-DT", "semestre": "S1", "note": "13h30–15h30 · au choix"},
+  {"id": 609, "titre": "Graphisme", "ens": "Dupuis F.", "salle": "s. 59", "jour": 2, "creneau": "14h-18h", "groupes": ["A2DT"], "freq": "toutes", "annee": "A2-DT", "semestre": "S1", "note": "14h–18h"},
+  {"id": 610, "titre": "Module — Atelier Design, retranscription, interprétation", "ens": "Noir V. + Huet C.", "salle": "s. 52", "jour": 4, "creneau": "8h30-10h30", "groupes": ["A2DT"], "freq": "toutes", "annee": "A2-DT", "semestre": "S1", "note": ""},
+  {"id": 611, "titre": "Culture du Design Textile", "ens": "Doze P.", "salle": "s. 33", "jour": 4, "creneau": "14h-16h", "groupes": ["A2DT"], "freq": "toutes", "annee": "A2-DT", "semestre": "S1", "note": ""},
+  {"id": 620, "titre": "Design Textile", "ens": "Spoolder M.", "salle": "s. 52", "jour": 0, "creneau": "8h30-10h30", "groupes": ["A2DT"], "freq": "toutes", "annee": "A2-DT", "semestre": "S2", "note": ""},
+  {"id": 621, "titre": "Dessin", "ens": "Yu Chen Ni", "salle": "s. 59", "jour": 0, "creneau": "14h-18h", "groupes": ["A2DT"], "freq": "toutes", "annee": "A2-DT", "semestre": "S2", "note": "14h–18h"},
+  {"id": 622, "titre": "Typographie", "ens": "Ballmer T.", "salle": "s. 59", "jour": 1, "creneau": "8h30-10h30", "groupes": ["A2DT"], "freq": "toutes", "annee": "A2-DT", "semestre": "S2", "note": ""},
+  {"id": 623, "titre": "Théorie du Design", "ens": "Gluckin T.", "salle": "s. 69", "jour": 1, "creneau": "14h-16h", "groupes": ["A2DT"], "freq": "toutes", "annee": "A2-DT", "semestre": "S2", "note": "14h–16h"},
+  {"id": 624, "titre": "Livre objet / Objet-livre", "ens": "Bergeret S.", "salle": "", "jour": 1, "creneau": "16h-18h", "groupes": ["A2DT"], "freq": "paire", "annee": "A2-DT", "semestre": "S2", "note": ""},
+  {"id": 625, "titre": "RDV suivi de projet", "ens": "Étienne Y.", "salle": "", "jour": 1, "creneau": "16h-18h", "groupes": ["A2DT"], "freq": "impaire", "annee": "A2-DT", "semestre": "S2", "note": ""},
+  {"id": 626, "titre": "Histoire de l'Art", "ens": "Bergeret S.", "salle": "s. 69", "jour": 2, "creneau": "8h30-10h30", "groupes": ["A2DT"], "freq": "toutes", "annee": "A2-DT", "semestre": "S2", "note": ""},
+  {"id": 627, "titre": "Esthétique de l'Art", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "10h30-12h30", "groupes": ["A2DT"], "freq": "toutes", "annee": "A2-DT", "semestre": "S2", "note": ""},
+  {"id": 628, "titre": "Graphisme", "ens": "Dupuis F.", "salle": "s. 59", "jour": 2, "creneau": "14h-18h", "groupes": ["A2DT"], "freq": "toutes", "annee": "A2-DT", "semestre": "S2", "note": "14h–18h"},
+  {"id": 629, "titre": "Culture du Design Textile", "ens": "Doze P.", "salle": "s. 33", "jour": 4, "creneau": "14h-16h", "groupes": ["A2DT"], "freq": "toutes", "annee": "A2-DT", "semestre": "S2", "note": ""},
+  {"id": 700, "titre": "Graphisme", "ens": "Dupuis F.", "salle": "s. 59", "jour": 0, "creneau": "8h30-10h30", "groupes": ["A3DT"], "freq": "toutes", "annee": "A3-DT", "semestre": "S1", "note": ""},
+  {"id": 701, "titre": "Typographie / Design Textile — Projet CROUS Hartmann", "ens": "Ballmer T. + Spoolder M. + Rieffel F.", "salle": "s. 52", "jour": 0, "creneau": "14h-18h", "groupes": ["A3DT"], "freq": "toutes", "annee": "A3-DT", "semestre": "S1", "note": ""},
+  {"id": 702, "titre": "RDV suivi DNA", "ens": "Gluckin T.", "salle": "", "jour": 1, "creneau": "8h30-10h30", "groupes": ["A3DT"], "freq": "toutes", "annee": "A3-DT", "semestre": "S1", "note": ""},
+  {"id": 703, "titre": "RDV suivi DNA", "ens": "Le Déan C.", "salle": "", "jour": 1, "creneau": "8h30-12h30", "groupes": ["A3DT"], "freq": "toutes", "annee": "A3-DT", "semestre": "S1", "note": "8h30–12h30"},
+  {"id": 704, "titre": "Tisser des liens et mise en espace", "ens": "Étienne Y.", "salle": "s. 30+50", "jour": 1, "creneau": "10h30-12h30", "groupes": ["A3DT"], "freq": "impaire", "annee": "A3-DT", "semestre": "S1", "note": ""},
+  {"id": 705, "titre": "RDV suivi DNA", "ens": "Bergeret S.", "salle": "s. 69", "jour": 1, "creneau": "14h-16h", "groupes": ["A3DT"], "freq": "toutes", "annee": "A3-DT", "semestre": "S1", "note": ""},
+  {"id": 706, "titre": "Théorie du Design", "ens": "Gluckin T.", "salle": "s. 69", "jour": 1, "creneau": "16h-18h", "groupes": ["A3DT"], "freq": "toutes", "annee": "A3-DT", "semestre": "S1", "note": ""},
+  {"id": 707, "titre": "RDV suivi DNA", "ens": "Étienne Y.", "salle": "", "jour": 1, "creneau": "16h-18h", "groupes": ["A3DT"], "freq": "impaire", "annee": "A3-DT", "semestre": "S1", "note": ""},
+  {"id": 708, "titre": "Esthétique de l'Art", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "8h30-10h30", "groupes": ["A3DT"], "freq": "toutes", "annee": "A3-DT", "semestre": "S1", "note": ""},
+  {"id": 709, "titre": "Histoire de l'Art", "ens": "Bergeret S.", "salle": "s. 69", "jour": 2, "creneau": "10h30-12h30", "groupes": ["A3DT"], "freq": "toutes", "annee": "A3-DT", "semestre": "S1", "note": ""},
+  {"id": 710, "titre": "Atelier d'écriture", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "14h-16h", "groupes": ["A3DT"], "freq": "toutes", "annee": "A3-DT", "semestre": "S1", "note": "13h30–15h30 · au choix"},
+  {"id": 711, "titre": "Projet Patchwork", "ens": "Le Déan C. + Noir V.", "salle": "s. 52", "jour": 2, "creneau": "14h-18h", "groupes": ["A3DT"], "freq": "toutes", "annee": "A3-DT", "semestre": "S1", "note": "14h–18h"},
+  {"id": 712, "titre": "Culture du Design Textile", "ens": "Doze P.", "salle": "s. 33", "jour": 4, "creneau": "14h-16h", "groupes": ["A3DT"], "freq": "toutes", "annee": "A3-DT", "semestre": "S1", "note": ""},
+  {"id": 720, "titre": "Graphisme", "ens": "Dupuis F.", "salle": "s. 59", "jour": 0, "creneau": "8h30-10h30", "groupes": ["A3DT"], "freq": "toutes", "annee": "A3-DT", "semestre": "S2", "note": ""},
+  {"id": 721, "titre": "Typographie / Design Textile — Projet CROUS Hartmann", "ens": "Ballmer T. + Spoolder M. + Rieffel F.", "salle": "s. 52", "jour": 0, "creneau": "14h-18h", "groupes": ["A3DT"], "freq": "toutes", "annee": "A3-DT", "semestre": "S2", "note": ""},
+  {"id": 722, "titre": "RDV suivi DNA", "ens": "Gluckin T.", "salle": "", "jour": 1, "creneau": "8h30-10h30", "groupes": ["A3DT"], "freq": "toutes", "annee": "A3-DT", "semestre": "S2", "note": ""},
+  {"id": 723, "titre": "RDV suivi DNA", "ens": "Le Déan C.", "salle": "", "jour": 1, "creneau": "8h30-12h30", "groupes": ["A3DT"], "freq": "toutes", "annee": "A3-DT", "semestre": "S2", "note": "8h30–12h30"},
+  {"id": 724, "titre": "Tisser des liens et mise en espace", "ens": "Étienne Y.", "salle": "s. 30+50", "jour": 1, "creneau": "10h30-12h30", "groupes": ["A3DT"], "freq": "impaire", "annee": "A3-DT", "semestre": "S2", "note": ""},
+  {"id": 725, "titre": "RDV suivi DNA", "ens": "Bergeret S.", "salle": "s. 69", "jour": 1, "creneau": "14h-16h", "groupes": ["A3DT"], "freq": "toutes", "annee": "A3-DT", "semestre": "S2", "note": ""},
+  {"id": 726, "titre": "Théorie du Design", "ens": "Gluckin T.", "salle": "s. 69", "jour": 1, "creneau": "16h-18h", "groupes": ["A3DT"], "freq": "toutes", "annee": "A3-DT", "semestre": "S2", "note": ""},
+  {"id": 727, "titre": "Esthétique de l'Art", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "8h30-10h30", "groupes": ["A3DT"], "freq": "toutes", "annee": "A3-DT", "semestre": "S2", "note": ""},
+  {"id": 728, "titre": "Histoire de l'Art", "ens": "Bergeret S.", "salle": "s. 69", "jour": 2, "creneau": "10h30-12h30", "groupes": ["A3DT"], "freq": "toutes", "annee": "A3-DT", "semestre": "S2", "note": ""},
+  {"id": 729, "titre": "Atelier d'écriture", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "14h-16h", "groupes": ["A3DT"], "freq": "toutes", "annee": "A3-DT", "semestre": "S2", "note": "13h30–15h30 · au choix"},
+  {"id": 730, "titre": "Projet Patchwork", "ens": "Le Déan C. + Noir V.", "salle": "s. 52", "jour": 2, "creneau": "14h-18h", "groupes": ["A3DT"], "freq": "toutes", "annee": "A3-DT", "semestre": "S2", "note": "14h–18h"},
+  {"id": 731, "titre": "Culture du Design Textile", "ens": "Doze P.", "salle": "s. 33", "jour": 4, "creneau": "14h-16h", "groupes": ["A3DT"], "freq": "toutes", "annee": "A3-DT", "semestre": "S2", "note": ""},
+  {"id": 800, "titre": "RDV suivi projets plastiques et mémoire", "ens": "Ballmer T.", "salle": "s. 44", "jour": 0, "creneau": "8h30-10h30", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S1", "note": ""},
+  {"id": 801, "titre": "RDV suivi projets plastiques et mémoire", "ens": "Dupuis F.", "salle": "", "jour": 0, "creneau": "14h-16h", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S1", "note": ""},
+  {"id": 802, "titre": "Tisser des liens et mise en espace", "ens": "Étienne Y.", "salle": "s. 30+50", "jour": 0, "creneau": "16h-18h", "groupes": ["A4DT"], "freq": "impaire", "annee": "A4-DT", "semestre": "S1", "note": ""},
+  {"id": 803, "titre": "RDV suivi projets plastiques et mémoire", "ens": "Le Déan C.", "salle": "s. 52", "jour": 1, "creneau": "8h30-10h30", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S1", "note": ""},
+  {"id": 804, "titre": "Flat to Fat", "ens": "Lemonnier B.", "salle": "s. 20", "jour": 1, "creneau": "8h30-12h30", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S1", "note": "au choix"},
+  {"id": 805, "titre": "Projet HIVE", "ens": "Spoolder M.", "salle": "s. 59", "jour": 1, "creneau": "14h-16h", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S1", "note": "au choix"},
+  {"id": 806, "titre": "RDV suivi projets plastiques et mémoire", "ens": "Dupuis F.", "salle": "", "jour": 1, "creneau": "14h-16h", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S1", "note": ""},
+  {"id": 807, "titre": "Atelier de parole publique", "ens": "Game J.", "salle": "Amphithéâtre", "jour": 1, "creneau": "16h-18h", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S1", "note": "17h–19h"},
+  {"id": 808, "titre": "RDV projets groupe A/B", "ens": "Le Déan C.", "salle": "s. 44", "jour": 2, "creneau": "8h30-10h30", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S1", "note": ""},
+  {"id": 809, "titre": "RDV projets groupe A/B", "ens": "Dupuis F.", "salle": "s. 44", "jour": 2, "creneau": "10h30-12h30", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S1", "note": ""},
+  {"id": 810, "titre": "Atelier d'écriture", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "14h-16h", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S1", "note": "13h30–15h30 · au choix"},
+  {"id": 811, "titre": "Projet Patchwork", "ens": "Le Déan C. + Noir V.", "salle": "s. 52", "jour": 2, "creneau": "14h-18h", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S1", "note": "14h–18h · au choix"},
+  {"id": 812, "titre": "RDV suivi projets plastiques et mémoires", "ens": "Doze P.", "salle": "s. 33", "jour": 3, "creneau": "8h30-10h30", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S1", "note": ""},
+  {"id": 813, "titre": "Atelier textile RDV", "ens": "Noir V.", "salle": "s. 52", "jour": 3, "creneau": "10h30-12h30", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S1", "note": ""},
+  {"id": 814, "titre": "Séminaire mémoire", "ens": "Doze P.", "salle": "s. 33", "jour": 3, "creneau": "14h-16h", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S1", "note": ""},
+  {"id": 815, "titre": "Séminaire Design", "ens": "Doze P.", "salle": "s. 33", "jour": 3, "creneau": "16h-18h", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S1", "note": ""},
+  {"id": 816, "titre": "RDV suivi Diplômes", "ens": "Vialet E.", "salle": "", "jour": 4, "creneau": "8h30-10h30", "groupes": ["A4DT"], "freq": "paire", "annee": "A4-DT", "semestre": "S1", "note": ""},
+  {"id": 817, "titre": "Culture du Design Textile", "ens": "Doze P.", "salle": "s. 33", "jour": 4, "creneau": "10h30-12h30", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S1", "note": ""},
+  {"id": 818, "titre": "RDV impressions et productions numériques", "ens": "Vialet E.", "salle": "", "jour": 4, "creneau": "14h-16h", "groupes": ["A4DT"], "freq": "paire", "annee": "A4-DT", "semestre": "S1", "note": ""},
+  {"id": 819, "titre": "RDV suivi projets plastiques et mémoires", "ens": "Doze P.", "salle": "s. 33", "jour": 4, "creneau": "16h-18h", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S1", "note": ""},
+  {"id": 830, "titre": "RDV suivi projets plastiques et mémoire", "ens": "Ballmer T.", "salle": "s. 44", "jour": 0, "creneau": "8h30-10h30", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S2", "note": ""},
+  {"id": 831, "titre": "RDV suivi projets plastiques et mémoire", "ens": "Dupuis F.", "salle": "", "jour": 0, "creneau": "14h-16h", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S2", "note": ""},
+  {"id": 832, "titre": "Tisser des liens et mise en espace", "ens": "Étienne Y.", "salle": "s. 30+50", "jour": 0, "creneau": "16h-18h", "groupes": ["A4DT"], "freq": "impaire", "annee": "A4-DT", "semestre": "S2", "note": ""},
+  {"id": 833, "titre": "RDV suivi projets plastiques et mémoire", "ens": "Le Déan C.", "salle": "s. 52", "jour": 1, "creneau": "8h30-10h30", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S2", "note": ""},
+  {"id": 834, "titre": "Flat to Fat", "ens": "Lemonnier B.", "salle": "s. 20", "jour": 1, "creneau": "10h30-12h30", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S2", "note": "au choix"},
+  {"id": 835, "titre": "Projet HIVE", "ens": "Spoolder M.", "salle": "s. 59", "jour": 1, "creneau": "14h-16h", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S2", "note": "au choix"},
+  {"id": 836, "titre": "Atelier de parole publique", "ens": "Game J.", "salle": "Amphithéâtre", "jour": 1, "creneau": "16h-18h", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S2", "note": "17h–19h"},
+  {"id": 837, "titre": "Atelier d'écriture", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "14h-16h", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S2", "note": "13h30–15h30 · au choix"},
+  {"id": 838, "titre": "Projet Patchwork", "ens": "Le Déan C. + Noir V.", "salle": "s. 52", "jour": 2, "creneau": "14h-18h", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S2", "note": "14h–18h · au choix"},
+  {"id": 839, "titre": "Atelier textile RDV", "ens": "Noir V.", "salle": "s. 52", "jour": 3, "creneau": "10h30-12h30", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S2", "note": ""},
+  {"id": 840, "titre": "Séminaire mémoire", "ens": "Doze P.", "salle": "s. 33", "jour": 3, "creneau": "14h-16h", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S2", "note": ""},
+  {"id": 841, "titre": "RDV suivi Diplômes", "ens": "Vialet E.", "salle": "", "jour": 4, "creneau": "8h30-10h30", "groupes": ["A4DT"], "freq": "paire", "annee": "A4-DT", "semestre": "S2", "note": ""},
+  {"id": 842, "titre": "Culture du Design Textile", "ens": "Doze P.", "salle": "s. 33", "jour": 4, "creneau": "10h30-12h30", "groupes": ["A4DT"], "freq": "toutes", "annee": "A4-DT", "semestre": "S2", "note": ""},
+  {"id": 843, "titre": "RDV impressions et productions numériques", "ens": "Vialet E.", "salle": "", "jour": 4, "creneau": "14h-16h", "groupes": ["A4DT"], "freq": "paire", "annee": "A4-DT", "semestre": "S2", "note": ""},
+  {"id": 900, "titre": "RDV suivi projets plastiques et mémoire", "ens": "Ballmer T.", "salle": "s. 44", "jour": 0, "creneau": "8h30-10h30", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S1", "note": ""},
+  {"id": 901, "titre": "RDV suivi projets plastiques et mémoire", "ens": "Dupuis F.", "salle": "", "jour": 0, "creneau": "14h-16h", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S1", "note": ""},
+  {"id": 902, "titre": "Tisser des liens et mise en espace", "ens": "Étienne Y.", "salle": "s. 30+50", "jour": 0, "creneau": "16h-18h", "groupes": ["A5DT"], "freq": "impaire", "annee": "A5-DT", "semestre": "S1", "note": ""},
+  {"id": 903, "titre": "RDV suivi diplôme", "ens": "Spoolder M.", "salle": "s. 59", "jour": 1, "creneau": "8h30-10h30", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S1", "note": ""},
+  {"id": 904, "titre": "Flat to Fat", "ens": "Lemonnier B.", "salle": "s. 20", "jour": 1, "creneau": "8h30-12h30", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S1", "note": "au choix"},
+  {"id": 905, "titre": "RDV suivi diplôme", "ens": "Le Déan C.", "salle": "s. 52", "jour": 1, "creneau": "14h-16h", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S1", "note": ""},
+  {"id": 906, "titre": "Atelier de parole publique", "ens": "Game J.", "salle": "Amphithéâtre", "jour": 1, "creneau": "16h-18h", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S1", "note": "17h–19h"},
+  {"id": 907, "titre": "RDV suivi diplôme", "ens": "Le Déan C.", "salle": "s. 44", "jour": 2, "creneau": "8h30-10h30", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S1", "note": ""},
+  {"id": 908, "titre": "RDV suivi projets plastiques et mémoire", "ens": "Dupuis F.", "salle": "", "jour": 2, "creneau": "10h30-12h30", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S1", "note": ""},
+  {"id": 909, "titre": "Atelier d'écriture", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "14h-16h", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S1", "note": "13h30–15h30 · au choix"},
+  {"id": 910, "titre": "RDV suivi projets plastiques et mémoires", "ens": "Doze P.", "salle": "s. 33", "jour": 3, "creneau": "8h30-10h30", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S1", "note": ""},
+  {"id": 911, "titre": "Atelier textile RDV", "ens": "Noir V.", "salle": "s. 52", "jour": 3, "creneau": "10h30-12h30", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S1", "note": ""},
+  {"id": 912, "titre": "Séminaire mémoire", "ens": "Doze P.", "salle": "s. 33", "jour": 3, "creneau": "14h-16h", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S1", "note": ""},
+  {"id": 913, "titre": "Séminaire Design", "ens": "Doze P.", "salle": "s. 33", "jour": 3, "creneau": "16h-18h", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S1", "note": ""},
+  {"id": 914, "titre": "RDV suivi Diplômes", "ens": "Vialet E.", "salle": "", "jour": 4, "creneau": "8h30-10h30", "groupes": ["A5DT"], "freq": "paire", "annee": "A5-DT", "semestre": "S1", "note": ""},
+  {"id": 915, "titre": "Culture du Design Textile", "ens": "Doze P.", "salle": "s. 33", "jour": 4, "creneau": "10h30-12h30", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S1", "note": ""},
+  {"id": 916, "titre": "RDV impressions et productions numériques", "ens": "Vialet E.", "salle": "", "jour": 4, "creneau": "14h-16h", "groupes": ["A5DT"], "freq": "paire", "annee": "A5-DT", "semestre": "S1", "note": ""},
+  {"id": 917, "titre": "RDV suivi projets plastiques et mémoires", "ens": "Doze P.", "salle": "s. 33", "jour": 4, "creneau": "16h-18h", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S1", "note": ""},
+  {"id": 920, "titre": "RDV suivi projets plastiques et mémoire", "ens": "Ballmer T.", "salle": "s. 44", "jour": 0, "creneau": "8h30-10h30", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S2", "note": ""},
+  {"id": 921, "titre": "RDV suivi projets plastiques et mémoire", "ens": "Dupuis F.", "salle": "", "jour": 0, "creneau": "14h-16h", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S2", "note": ""},
+  {"id": 922, "titre": "Tisser des liens et mise en espace", "ens": "Étienne Y.", "salle": "s. 30+50", "jour": 0, "creneau": "16h-18h", "groupes": ["A5DT"], "freq": "impaire", "annee": "A5-DT", "semestre": "S2", "note": ""},
+  {"id": 923, "titre": "RDV suivi diplôme", "ens": "Spoolder M.", "salle": "s. 59", "jour": 1, "creneau": "8h30-10h30", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S2", "note": ""},
+  {"id": 924, "titre": "Flat to Fat", "ens": "Lemonnier B.", "salle": "s. 20", "jour": 1, "creneau": "10h30-12h30", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S2", "note": "au choix"},
+  {"id": 925, "titre": "RDV suivi diplôme", "ens": "Le Déan C.", "salle": "s. 52", "jour": 1, "creneau": "14h-16h", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S2", "note": ""},
+  {"id": 926, "titre": "Atelier de parole publique", "ens": "Game J.", "salle": "Amphithéâtre", "jour": 1, "creneau": "16h-18h", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S2", "note": "17h–19h"},
+  {"id": 927, "titre": "RDV suivi diplôme", "ens": "Le Déan C.", "salle": "s. 44", "jour": 2, "creneau": "8h30-10h30", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S2", "note": ""},
+  {"id": 928, "titre": "RDV suivi projets plastiques et mémoire", "ens": "Dupuis F.", "salle": "", "jour": 2, "creneau": "10h30-12h30", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S2", "note": ""},
+  {"id": 929, "titre": "Atelier d'écriture", "ens": "Game J.", "salle": "s. 33", "jour": 2, "creneau": "14h-16h", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S2", "note": "13h30–15h30 · au choix"},
+  {"id": 930, "titre": "RDV suivi projets plastiques et mémoires", "ens": "Doze P.", "salle": "s. 33", "jour": 3, "creneau": "8h30-10h30", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S2", "note": ""},
+  {"id": 931, "titre": "Atelier textile RDV", "ens": "Noir V.", "salle": "s. 52", "jour": 3, "creneau": "10h30-12h30", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S2", "note": ""},
+  {"id": 932, "titre": "Séminaire mémoire", "ens": "Doze P.", "salle": "s. 33", "jour": 3, "creneau": "14h-16h", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S2", "note": ""},
+  {"id": 933, "titre": "RDV suivi Diplômes", "ens": "Vialet E.", "salle": "", "jour": 4, "creneau": "8h30-10h30", "groupes": ["A5DT"], "freq": "paire", "annee": "A5-DT", "semestre": "S2", "note": ""},
+  {"id": 934, "titre": "Culture du Design Textile", "ens": "Doze P.", "salle": "s. 33", "jour": 4, "creneau": "10h30-12h30", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S2", "note": ""},
+  {"id": 935, "titre": "RDV impressions et productions numériques", "ens": "Vialet E.", "salle": "", "jour": 4, "creneau": "14h-16h", "groupes": ["A5DT"], "freq": "paire", "annee": "A5-DT", "semestre": "S2", "note": ""},
+  {"id": 936, "titre": "RDV suivi projets plastiques et mémoires", "ens": "Doze P.", "salle": "s. 33", "jour": 4, "creneau": "16h-18h", "groupes": ["A5DT"], "freq": "toutes", "annee": "A5-DT", "semestre": "S2", "note": ""}
+];
+
+// ════════════════════════════════════════════════════════════
+// CONSTANTS & STATE
+// ════════════════════════════════════════════════════════════
+const JOURS    = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
+const JKEYS    = ['L','M','Me','J','V'];
+const SLOTS    = ['8h30-10h30','10h30-12h30','14h-16h','16h-18h'];
+const COLORS   = ['#c03018','#1e3a6e','#2a5c38','#6a2a7a','#7a4800','#1a6a7a','#7a3018','#3a6a3a','#5a3060','#1a3a6a'];
+
+const GROUPES_CONFIG = {
+  'A1':     [{id:'A',label:'Gr A — Volume'},{id:'B',label:'Gr B — Volume'},{id:'C',label:'Gr C — Image'},{id:'D',label:'Gr D — Image'}],
+  'A2-ART': [{id:'A2',label:'A2 — Art'}],
+  'A2-DT':  [{id:'A2DT',label:'A2 — Design Textile'}],
+  'A3-ART': [{id:'A3',label:'A3 — Art'}],
+  'A3-DT':  [{id:'A3DT',label:'A3 — Design Textile'}],
+  'A4-ART': [{id:'A4',label:'A4 — Art'}],
+  'A4-DT':  [{id:'A4DT',label:'A4 — Design Textile'}],
+  'A5-ART': [{id:'A5',label:'A5 — Art'}],
+  'A5-DT':  [{id:'A5DT',label:'A5 — Design Textile'}],
+};
+
+let state = {
+  annee:'A1', filiere:'ART', semestre:'S1',
+  groupe:'A', weekType:'paire',
+  teacherWT:'toutes',
+  tab:'edt', teacher:null, editing:null,
+};
+
+function anneeKey(){ return state.annee==='A1' ? 'A1' : `${state.annee}-${state.filiere}`; }
+function currentGroupes(){ return GROUPES_CONFIG[anneeKey()] || []; }
+function tColor(id){ const i=ENS.findIndex(e=>e.id===id); return COLORS[i>=0?i%COLORS.length:0]; }
+
+// ════════════════════════════════════════════════════════════
+// WEEK INDICATOR
+// ════════════════════════════════════════════════════════════
+function updateWeekIndicator(){
+  const now = new Date();
+  const startOfYear = new Date(now.getFullYear(), 0, 1);
+  const weekNum = Math.ceil(((now - startOfYear) / 86400000 + startOfYear.getDay() + 1) / 7);
+  const isPaire = weekNum % 2 === 0;
+  const label = `Semaine ${weekNum} — ${isPaire ? 'paire' : 'impaire'}`;
+  document.getElementById('week-label').innerHTML = `<strong>${label}</strong>`;
+  const dot = document.getElementById('week-dot');
+  dot.className = 'week-dot ' + (isPaire ? 'paire' : 'impaire');
+}
+
+// ════════════════════════════════════════════════════════════
+// SIDEBAR NAVIGATION
+// ════════════════════════════════════════════════════════════
+function setAnnee(el, annee){
+  state.annee = annee;
+  document.querySelectorAll('.annee-pill').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+  // Show/hide filière
+  const hasFil = annee !== 'A1';
+  document.getElementById('filiere-toggle').style.display = hasFil ? 'flex' : 'none';
+  if(!hasFil) state.filiere = '';
+  else state.filiere = document.querySelector('.filiere-btn.on')?.dataset.fil || 'ART';
+  const gs = currentGroupes();
+  state.groupe = gs.length ? gs[0].id : '';
+  rebuildGroupeList();
+  rebuildEnsList();
+  renderGrid();
+  updateEdtTitles();
+  updateConflictBadge();
+}
+
+function setFiliere(el, fil){
+  state.filiere = fil;
+  document.querySelectorAll('.filiere-btn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  el.dataset.fil = fil;
+  const gs = currentGroupes();
+  state.groupe = gs.length ? gs[0].id : '';
+  rebuildGroupeList();
+  renderGrid();
+  updateEdtTitles();
+}
+
+function setSemestre(el, sem){
+  state.semestre = sem;
+  document.querySelectorAll('.sem-btn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  renderGrid();
+  updateEdtTitles();
+  if(state.tab==='enseignant') renderTeacher();
+}
+
+function rebuildGroupeList(){
+  const gs = currentGroupes();
+  const div = document.getElementById('groupe-list');
+  div.innerHTML = '';
+  gs.forEach(g=>{
+    const el = document.createElement('div');
+    el.className = 'groupe-chip' + (g.id===state.groupe?' on':'');
+    el.innerHTML = `<span class="groupe-chip-dot"></span>${g.label}`;
+    el.onclick = ()=>{
+      state.groupe = g.id;
+      div.querySelectorAll('.groupe-chip').forEach(c=>c.classList.remove('on'));
+      el.classList.add('on');
+      renderGrid();
+      updateEdtTitles();
+      if(state.tab!=='edt') switchTab('edt');
+    };
+    div.appendChild(el);
+  });
+}
+
+function rebuildEnsList(){
+  const list = document.getElementById('ens-list');
+  const sel  = document.getElementById('sel-teacher');
+  list.innerHTML = '';
+  sel.innerHTML  = '<option value="">— Sélectionner —</option>';
+  const relevantOpts = state.annee==='A1' ? ['A1'] : [state.annee, state.filiere];
+  const sorted = [...ENS].sort((a,b)=>{
+    const ar = a.opt.some(o=>relevantOpts.includes(o));
+    const br = b.opt.some(o=>relevantOpts.includes(o));
+    return br - ar;
+  });
+  sorted.forEach(e=>{
+    const isRel = e.opt.some(o=>relevantOpts.includes(o));
+    const col   = tColor(e.id);
+    const jours = JKEYS.filter((_,i)=>Object.values(e.j)[i]).join(' ');
+    const li = document.createElement('div');
+    li.className = 'ens-item' + (state.teacher===e.id?' on':'');
+    if(!isRel) li.style.opacity = '.35';
+    li.innerHTML = `<span class="ens-dot" style="background:${col}"></span><span style="flex:1">${e.n}</span><span class="ens-days">${jours||'—'}</span>`;
+    li.onclick = ()=>{
+      state.teacher = e.id;
+      list.querySelectorAll('.ens-item').forEach(x=>x.classList.remove('on'));
+      li.classList.add('on');
+      sel.value = e.id;
+      switchTab('enseignant');
+    };
+    list.appendChild(li);
+    const opt = document.createElement('option');
+    opt.value = e.id; opt.textContent = e.n + (isRel?'':' ·');
+    sel.appendChild(opt);
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+// TABS
+// ════════════════════════════════════════════════════════════
+function switchTab(t){
+  state.tab = t;
+  const names = ['edt','journee','enseignant','etudiants','conflits','synthese','admin'];
+  document.querySelectorAll('.nav-tab').forEach((el,i)=>el.classList.toggle('on', names[i]===t));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.getElementById('panel-'+t).classList.add('on');
+  if(t==='conflits')  renderConflicts();
+  if(t==='synthese')  renderSynthese();
+  if(t==='enseignant') renderTeacher();
+  if(t==='etudiants') renderEtudiants();
+  if(t==='journee')   renderJournee();
+  if(t==='admin')     renderAdminEns();
+}
+
+// ════════════════════════════════════════════════════════════
+// ADMIN — GESTION ENSEIGNANTS
+// ════════════════════════════════════════════════════════════
+let ensEditing = null;
+
+function renderAdminEns(){
+  const tbody = document.getElementById('ens-admin-tbody');
+  const JOURS_KEYS = ['L','M','Me','J','V'];
+  const JOURS_LABELS = ['Lun','Mar','Mer','Jeu','Ven'];
+
+  tbody.innerHTML = '';
+  [...ENS].sort((a,b)=>a.n.localeCompare(b.n)).forEach(e=>{
+    const tr = document.createElement('tr');
+    const dot = tColor(e.id);
+
+    // Jours
+    const joursHtml = JOURS_KEYS.map((k,i)=>{
+      const present = Object.values(e.j)[i];
+      return `<td style="text-align:center;font-size:10px;color:${present?'var(--green)':'var(--border)'};">${present?'●':'○'}</td>`;
+    }).join('');
+
+    // Contextes
+    const opts = (e.opt||[]).join(', ');
+
+    tr.innerHTML = `
+      <td style="display:flex;align-items:center;gap:8px;">
+        <span style="width:8px;height:8px;border-radius:50%;background:${dot};display:inline-block;flex-shrink:0;"></span>
+        <strong>${e.n}</strong>
+      </td>
+      <td><span style="font-size:10px;background:var(--surface2);padding:2px 6px;border-radius:2px;">${e.statut}</span></td>
+      <td>${e.q}</td>
+      ${joursHtml}
+      <td style="font-size:11px;color:var(--muted);">${opts}</td>
+      <td style="font-size:11px;color:var(--muted);font-style:italic;">${e.note||'—'}</td>
+      <td>
+        <button onclick="editEns('${e.id}')" style="font-family:var(--mono);font-size:10px;padding:3px 8px;border-radius:3px;border:1px solid var(--border);background:var(--bg);cursor:pointer;">Modifier</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function openEnsModal(id=null){
+  ensEditing = id;
+  const e = id ? ENS.find(x=>x.id===id) : null;
+  document.getElementById('ens-mtitle').textContent = e ? 'Modifier l\'enseignant' : 'Ajouter un enseignant';
+  document.getElementById('ens-btn-delete').style.display = e ? 'inline-block' : 'none';
+
+  document.getElementById('ens-nom').value = e ? e.n : '';
+  document.getElementById('ens-statut').value = e ? e.statut : 'PEA';
+  document.getElementById('ens-quotite').value = e ? e.q : '100%';
+  document.getElementById('ens-note').value = e ? (e.note||'') : '';
+
+  // Jours
+  ['L','M','Me','J','V'].forEach((k,i)=>{
+    document.getElementById('ens-j-'+k).checked = e ? Object.values(e.j)[i]===1 : false;
+  });
+
+  // Contextes
+  ['A1','ART','DT'].forEach(opt=>{
+    document.getElementById('ens-opt-'+opt).checked = e ? (e.opt||[]).includes(opt) : false;
+  });
+
+  document.getElementById('modal-ens').classList.add('on');
+}
+
+function editEns(id){ openEnsModal(id); }
+
+function closeEnsModal(){
+  document.getElementById('modal-ens').classList.remove('on');
+  ensEditing = null;
+}
+
+function saveEns(){
+  const nom = document.getElementById('ens-nom').value.trim();
+  if(!nom){ alert('Nom requis'); return; }
+
+  const jKeys = ['L','M','Me','J','V'];
+  const j = {};
+  jKeys.forEach(k=>{ j[k] = document.getElementById('ens-j-'+k).checked ? 1 : 0; });
+
+  const opt = ['A1','ART','DT'].filter(o=>document.getElementById('ens-opt-'+o).checked);
+
+  const data = {
+    n: nom,
+    statut: document.getElementById('ens-statut').value,
+    q: document.getElementById('ens-quotite').value,
+    j, opt,
+    note: document.getElementById('ens-note').value.trim()
+  };
+
+  if(ensEditing){
+    const e = ENS.find(x=>x.id===ensEditing);
+    if(e) Object.assign(e, data);
+  } else {
+    // Générer un id depuis le nom
+    const id = nom.toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/[^a-z]/g,'').slice(0,12) + Date.now().toString().slice(-4);
+    ENS.push({ id, ...data });
+  }
+
+  closeEnsModal();
+  rebuildEnsList();
+  renderAdminEns();
+  // Mettre à jour le select enseignant
+  const sel = document.getElementById('sel-teacher');
+  if(sel){
+    const prev = sel.value;
+    rebuildEnsList();
+    sel.value = prev;
+  }
+}
+
+function deleteEns(){
+  if(!ensEditing) return;
+  const e = ENS.find(x=>x.id===ensEditing);
+  if(!e) return;
+  // Vérifier si l'enseignant a des cours
+  const hasCours = COURS.some(c=>c.ens && c.ens.includes(e.n.split(' ')[0]));
+  if(hasCours){
+    if(!confirm(`${e.n} a des cours dans le planning. Supprimer quand même ?`)) return;
+  } else {
+    if(!confirm(`Supprimer ${e.n} ?`)) return;
+  }
+  const idx = ENS.findIndex(x=>x.id===ensEditing);
+  if(idx!==-1) ENS.splice(idx,1);
+  closeEnsModal();
+  rebuildEnsList();
+  renderAdminEns();
+}
+
+// ════════════════════════════════════════════════════════════
+// VUE JOURNÉE — toute l'école sur un jour donné
+// ════════════════════════════════════════════════════════════
+let journeeState = { jour: 0, wt: 'paire', filiere: 'tous' };
+
+function setJour(el, jour){
+  journeeState.jour = jour;
+  document.querySelectorAll('#jour-toggle .wt-btn').forEach(b=>b.classList.remove('on','paire','impaire'));
+  el.classList.add('on');
+  renderJournee();
+}
+
+function setJourneeWT(el, wt){
+  journeeState.wt = wt;
+  document.querySelectorAll('#panel-journee .wt-group:nth-child(3) .wt-btn').forEach(b=>{
+    b.classList.remove('on','paire','impaire');
+  });
+  el.classList.add('on');
+  if(wt==='paire') el.classList.add('paire');
+  if(wt==='impaire') el.classList.add('impaire');
+  renderJournee();
+}
+
+function setJourneeFiliere(el, fil){
+  journeeState.filiere = fil;
+  document.querySelectorAll('#panel-journee .wt-group:nth-child(2) .wt-btn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  renderJournee();
+}
+
+function renderJournee(){
+  const JOURS_FULL = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
+  const di = journeeState.jour;
+  const wt = journeeState.wt;
+  const sk = state.semestre;
+
+  document.getElementById('journee-title').innerHTML =
+    `Vue journée <em>— ${JOURS_FULL[di]}</em>`;
+  const filLabel = journeeState.filiere==='tous' ? 'Art + Design Textile' : journeeState.filiere==='ART' ? 'Parcours Art' : 'Design Textile';
+  document.getElementById('journee-sub').textContent =
+    sk + ' · 2025–2026 · ' + (wt==='toutes' ? 'Toutes semaines' : 'Semaine '+wt) + ' · ' + filLabel;
+
+  // Colonnes = toutes les combinaisons année/groupe actives ce jour
+  const TOUTES_ANNEES = [
+    {ak:'A1',     groupes:['A','B','C','D'], fil:'tous'},
+    {ak:'A2-ART', groupes:['A2'],            fil:'ART'},
+    {ak:'A2-DT',  groupes:['A2DT'],          fil:'DT'},
+    {ak:'A3-ART', groupes:['A3'],            fil:'ART'},
+    {ak:'A3-DT',  groupes:['A3DT'],          fil:'DT'},
+    {ak:'A4-ART', groupes:['A4'],            fil:'ART'},
+    {ak:'A4-DT',  groupes:['A4DT'],          fil:'DT'},
+    {ak:'A5-ART', groupes:['A5'],            fil:'ART'},
+    {ak:'A5-DT',  groupes:['A5DT'],          fil:'DT'},
+  ].filter(({fil})=>
+    journeeState.filiere==='tous' ||
+    fil==='tous' ||
+    fil===journeeState.filiere
+  );
+
+  // Filtrer les cours du jour
+  const coursDuJour = COURS.filter(c=>
+    c.jour===di && c.semestre===sk &&
+    (wt==='toutes' || c.freq===wt || c.freq==='toutes')
+  );
+
+  // Ne garder que les colonnes qui ont au moins un cours
+  const colonnes = [];
+  TOUTES_ANNEES.forEach(({ak, groupes})=>{
+    groupes.forEach(gid=>{
+      const hasCours = coursDuJour.some(c=>c.annee===ak && c.groupes.includes(gid));
+      if(hasCours) colonnes.push({ak, gid});
+    });
+  });
+
+  if(!colonnes.length){
+    document.getElementById('journee-grid-wrap').innerHTML =
+      '<div class="empty-state"><div class="ico">📅</div><p>Aucun cours ce jour pour ce semestre</p></div>';
+    return;
+  }
+
+  const SLOTS = [
+    {id:'8h30-10h30',  label:'8h30<br>10h30'},
+    {id:'10h30-12h30', label:'10h30<br>12h30'},
+    {id:'midi',        label:'', lunch:true},
+    {id:'14h-16h',     label:'14h<br>16h'},
+    {id:'16h-18h',     label:'16h<br>18h'},
+  ];
+  const BLOC4H = {
+    '8h30-12h30':['8h30-10h30','10h30-12h30'],
+    '14h-18h':['14h-16h','16h-18h'],
+  };
+
+  function getCoursCol(ak, gid, slotId){
+    const exact = coursDuJour.filter(c=>c.annee===ak && c.groupes.includes(gid) && c.creneau===slotId);
+    const from4h = Object.entries(BLOC4H)
+      .filter(([k,v])=>v.includes(slotId))
+      .flatMap(([k])=>coursDuJour.filter(c=>c.annee===ak && c.groupes.includes(gid) && c.creneau===k));
+    return [...exact, ...from4h];
+  }
+
+  // Labels de colonnes courts
+  const colLabels = {
+    'A':'Gr A','B':'Gr B','C':'Gr C','D':'Gr D',
+    'A2':'A2','A2DT':'A2 DT','A3':'A3','A3DT':'A3 DT',
+    'A4':'A4','A4DT':'A4 DT','A5':'A5','A5DT':'A5 DT',
+  };
+  const anneeLabels = {
+    'A1':'A1','A2-ART':'A2 Art','A2-DT':'A2 DT',
+    'A3-ART':'A3 Art','A3-DT':'A3 DT',
+    'A4-ART':'A4 Art','A4-DT':'A4 DT',
+    'A5-ART':'A5 Art','A5-DT':'A5 DT',
+  };
+
+  // Construire la grille HTML
+  const ncols = colonnes.length + 1; // +1 pour colonne horaire
+  let html = `<div class="gw"><div style="display:grid;grid-template-columns:62px repeat(${colonnes.length},minmax(130px,1fr));min-width:${62 + colonnes.length*130}px;">`;
+
+  // Header
+  html += `<div class="gc ch tc">Horaire</div>`;
+  colonnes.forEach(({ak, gid})=>{
+    html += `<div class="gc ch" style="font-size:9px;line-height:1.3;">
+      <div>${anneeLabels[ak]||ak}</div>
+      <div style="opacity:.6;font-size:8px;">${colLabels[gid]||gid}</div>
+    </div>`;
+  });
+
+  // Lignes
+  SLOTS.forEach(slot=>{
+    // Label horaire
+    if(slot.lunch){
+      html += `<div class="gc ds lunch"><div class="lunch-txt">— pause —</div></div>`;
+      colonnes.forEach(()=>{ html += `<div class="gc ds lunch"></div>`; });
+      return;
+    }
+    html += `<div class="gc tl">${slot.label}</div>`;
+    colonnes.forEach(({ak, gid})=>{
+      const cours = getCoursCol(ak, gid, slot.id);
+      if(!cours.length){
+        html += `<div class="gc ds"><div class="empty-slot" style="opacity:.2;">·</div></div>`;
+      } else {
+        html += `<div class="gc ds">`;
+        cours.forEach(c=>{
+          const is4h = c.creneau==='8h30-12h30'||c.creneau==='14h-18h';
+          const isLast = is4h && (slot.id==='10h30-12h30'||slot.id==='16h-18h');
+          if(isLast){
+            html += `<div class="cb ${c.freq}" onclick="editCours(COURS.find(x=>x.id===${c.id}))" style="opacity:.45;">
+              <span style="font-size:9px;font-weight:500;opacity:.7;">${c.titre}</span>
+              <span style="font-size:8px;color:var(--muted);font-style:italic;"> suite</span>
+            </div>`;
+          } else {
+            html += `<div class="cb ${c.freq}" onclick="editCours(COURS.find(x=>x.id===${c.id}))">
+              <div class="ct">${c.titre}</div>
+              ${c.ens?`<div class="ce">${c.ens}</div>`:''}
+              ${c.salle?`<div class="cr">${c.salle}</div>`:''}
+              ${c.freq!=='toutes'?`<span class="ftag ${c.freq}">${c.freq}</span>`:''}
+            </div>`;
+          }
+        });
+        html += `</div>`;
+      }
+    });
+  });
+
+  html += `</div></div>`;
+  document.getElementById('journee-grid-wrap').innerHTML = html;
+}
+
+// ════════════════════════════════════════════════════════════
+// WEEK TYPE TOGGLE
+// ════════════════════════════════════════════════════════════
+function setWT(el, type){
+  // Determine which panel's toggle was clicked
+  const isTeacher = el.closest('#panel-enseignant') !== null;
+  if(isTeacher){
+    state.teacherWT = type;
+    document.querySelectorAll('#panel-enseignant .wt-btn').forEach(b=>{ b.classList.remove('on','paire','impaire'); });
+    el.classList.add('on');
+    if(type==='paire') el.classList.add('paire');
+    if(type==='impaire') el.classList.add('impaire');
+    renderTeacher();
+  } else {
+    state.weekType = type;
+    document.querySelectorAll('#panel-edt .wt-btn').forEach(b=>{ b.classList.remove('on','paire','impaire'); });
+    el.classList.add('on');
+    if(type==='paire') el.classList.add('paire');
+    if(type==='impaire') el.classList.add('impaire');
+    renderGrid();
+  }
+}
+
+function updateEdtTitles(){
+  const g = currentGroupes().find(x=>x.id===state.groupe);
+  if(g){
+    const parts = g.label.split('—');
+    const main  = parts[0].trim();
+    const sub   = parts[1] ? parts[1].trim() : '';
+    document.getElementById('edt-title').innerHTML = sub
+      ? `${main} <em>— ${sub}</em>`
+      : main;
+  }
+  const fPart = state.filiere ? ' · ' + state.filiere : '';
+  document.getElementById('edt-sub').textContent = state.annee + fPart + ' · ' + state.semestre + ' · 2025–2026';
+}
+
+// ════════════════════════════════════════════════════════════
+// GRID RENDER
+// ════════════════════════════════════════════════════════════
+function renderGrid(){
+  const grid = document.getElementById('grid');
+  const ak = anneeKey(), sk = state.semestre;
+  grid.style.gridTemplateRows = '';
+
+  const coursGroupe = COURS.filter(c=>
+    c.annee===ak && c.semestre===sk &&
+    c.groupes.includes(state.groupe) &&
+    (state.weekType==='toutes' || c.freq===state.weekType || c.freq==='toutes')
+  );
+
+  const SLOTS = [
+    {id:'8h30-10h30',  label:'8h30<br>10h30'},
+    {id:'10h30-12h30', label:'10h30<br>12h30'},
+    {id:'midi',        label:'',      lunch:true},
+    {id:'14h-16h',     label:'14h<br>16h'},
+    {id:'16h-18h',     label:'16h<br>18h'},
+  ];
+
+  // Mapping : les créneaux 4h se "répartissent" sur les deux slots 2h
+  const BLOC4H = {
+    '8h30-12h30':  ['8h30-10h30','10h30-12h30'],
+    '14h-18h':     ['14h-16h','16h-18h'],
+  };
+
+  // Pour un jour+slot donné, quels cours afficher ?
+  function getCours(di, slotId){
+    // Cours exacts sur ce slot
+    const exact = coursGroupe.filter(c=>c.jour===di && c.creneau===slotId);
+    // Cours 4h qui couvrent ce slot 2h
+    const from4h = Object.entries(BLOC4H)
+      .filter(([k,v])=>v.includes(slotId))
+      .flatMap(([k])=>coursGroupe.filter(c=>c.jour===di && c.creneau===k));
+    return [...exact, ...from4h];
+  }
+
+  grid.innerHTML = `
+    <div class="gc ch tc" style="grid-row:1">Horaire</div>
+    <div class="gc ch" style="grid-row:1">Lundi</div>
+    <div class="gc ch" style="grid-row:1">Mardi</div>
+    <div class="gc ch" style="grid-row:1">Mercredi</div>
+    <div class="gc ch" style="grid-row:1">Jeudi</div>
+    <div class="gc ch" style="grid-row:1">Vendredi</div>
+  `;
+
+  SLOTS.forEach(slot=>{
+    const tl = document.createElement('div');
+    tl.className = slot.lunch ? 'gc ds lunch' : 'gc tl';
+    tl.innerHTML = slot.lunch ? '<div class="lunch-txt">— pause —</div>' : slot.label;
+    grid.appendChild(tl);
+
+    JOURS.forEach((_,di)=>{
+      const cell = document.createElement('div');
+      cell.className = `gc ${slot.lunch ? 'ds lunch' : 'ds'}`;
+
+      if(!slot.lunch){
+        const cours = getCours(di, slot.id);
+
+        if(!cours.length){
+          cell.innerHTML = '<div class="empty-slot">+</div>';
+        } else {
+          cours.forEach(c=>{
+            const b = makeBlock(c, slot.id);
+            cell.appendChild(b);
+          });
+        }
+
+        cell.ondblclick = ev=>{
+          if(ev.target===cell || ev.target.classList.contains('empty-slot')){
+            prefillModal(di, slot.id, ak);
+            openModal();
+          }
+        };
+      } else {
+        cell.innerHTML = '<div class="lunch-txt">— pause —</div>';
+      }
+
+      grid.appendChild(cell);
+    });
+  });
+}
+
+function makeBlock(c, displaySlot){
+  const div = document.createElement('div');
+  const cf = hasConflict(c) ? ' conflict' : '';
+  // Si le cours est 4h mais affiché dans une cellule 2h, style spécial
+  const is4h = c.creneau==='8h30-12h30' || c.creneau==='14h-18h';
+  const isFirst2h = is4h && (displaySlot==='8h30-10h30' || displaySlot==='14h-16h');
+  const isLast2h  = is4h && (displaySlot==='10h30-12h30' || displaySlot==='16h-18h');
+
+  div.className = `cb ${c.freq}${cf}${is4h?' cb-demi':''}`;
+
+  if(is4h && isFirst2h){
+    // Première cellule : affiche tout le contenu
+    div.innerHTML = `
+      <div class="ct">${c.titre}</div>
+      ${c.ens   ? `<div class="ce">${c.ens}</div>` : ''}
+      ${c.salle ? `<div class="cr">${c.salle}</div>` : ''}
+      ${c.note  ? `<div class="cn">${c.note}</div>` : ''}
+      ${c.groupes.length>1 ? `<div class="cg">${c.groupes.join('+')}</div>` : ''}
+      ${c.freq!=='toutes' ? `<span class="ftag ${c.freq}">${c.freq}</span>` : ''}
+    `;
+  } else if(is4h && isLast2h){
+    // Deuxième cellule : titre + "suite" en petit
+    div.innerHTML = `
+      <div style="display:flex;align-items:baseline;gap:5px;">
+        <span style="font-size:10px;font-weight:500;color:var(--ink);opacity:.5;">${c.titre}</span>
+        <span style="font-size:8px;color:var(--muted);font-style:italic;">suite</span>
+      </div>
+    `;
+  } else {
+    // Cours 2h normal
+    div.innerHTML = `
+      <div class="ct">${c.titre}</div>
+      ${c.ens   ? `<div class="ce">${c.ens}</div>` : ''}
+      ${c.salle ? `<div class="cr">${c.salle}</div>` : ''}
+      ${c.note  ? `<div class="cn">${c.note}</div>` : ''}
+      ${c.groupes.length>1 ? `<div class="cg">${c.groupes.join('+')}</div>` : ''}
+      ${c.freq!=='toutes' ? `<span class="ftag ${c.freq}">${c.freq}</span>` : ''}
+    `;
+  }
+
+  div.onclick = ()=>editCours(c);
+  return div;
+}
+
+// ════════════════════════════════════════════════════════════
+// TEACHER VIEW
+// ════════════════════════════════════════════════════════════
+function ensMatchesTeacher(ensStr, teacherName){
+  if(!ensStr || !teacherName) return false;
+  const low = ensStr.toLowerCase();
+  const tName = teacherName.toLowerCase();
+  const tokens = tName.split(/[\s.+,;]+/).map(t=>t.replace(/[^a-z\u00e0-\u00ff]/g,'')).filter(t=>t.length>=2);
+  const ensTokens = low.split(/[\s.+,;]+/).map(t=>t.replace(/[^a-z\u00e0-\u00ff]/g,'')).filter(t=>t.length>=2);
+  return tokens.some(tok=>low.includes(tok)) || ensTokens.some(tok=>tok.length>=3&&tName.includes(tok));
+}
+
+function renderTeacher(){
+  const tid = document.getElementById('sel-teacher').value || state.teacher;
+  const grid = document.getElementById('teacher-grid');
+  if(!tid){
+    grid.innerHTML='';
+    document.getElementById('t-title').textContent='Vue enseignant';
+    document.getElementById('t-sub').textContent='';
+    document.getElementById('t-total').textContent='';
+    return;
+  }
+  const e = ENS.find(x=>x.id===tid);
+  if(!e) return;
+
+  document.getElementById('t-title').innerHTML = `${e.n} <em style="font-family:var(--serif);font-style:italic;color:var(--muted);font-size:22px;">— Planning</em>`;
+  document.getElementById('t-sub').textContent = e.statut + ' · ' + e.q + (e.note?' · '+e.note:'');
+
+  const tCours   = COURS.filter(co=>ensMatchesTeacher(co.ens, e.n));
+  const filtered = tCours.filter(co=>state.teacherWT==='toutes'||co.freq===state.teacherWT||co.freq==='toutes');
+
+  document.getElementById('t-total').textContent = filtered.length + ' créneau' + (filtered.length>1?'x':'')+' / semaine';
+
+  grid.style.gridTemplateRows = '';
+  grid.innerHTML = '';
+
+  const SLOTS = [
+    {id:'8h30-10h30',  label:'8h30<br>10h30'},
+    {id:'10h30-12h30', label:'10h30<br>12h30'},
+    {id:'midi',        label:'', lunch:true},
+    {id:'14h-16h',     label:'14h<br>16h'},
+    {id:'16h-18h',     label:'16h<br>18h'},
+  ];
+  const BLOC4H = {'8h30-12h30':['8h30-10h30','10h30-12h30'],'14h-18h':['14h-16h','16h-18h']};
+
+  function getTCours(di, slotId){
+    const exact = filtered.filter(c=>c.jour===di && c.creneau===slotId);
+    const from4h = Object.entries(BLOC4H)
+      .filter(([k,v])=>v.includes(slotId))
+      .flatMap(([k])=>filtered.filter(c=>c.jour===di && c.creneau===k));
+    return [...exact, ...from4h];
+  }
+
+  grid.innerHTML = `
+    <div class="gc ch tc">Horaire</div>
+    <div class="gc ch">Lundi</div><div class="gc ch">Mardi</div>
+    <div class="gc ch">Mercredi</div><div class="gc ch">Jeudi</div>
+    <div class="gc ch">Vendredi</div>
+  `;
+
+  SLOTS.forEach(slot=>{
+    const tl = document.createElement('div');
+    tl.className = slot.lunch ? 'gc ds lunch' : 'gc tl';
+    tl.innerHTML = slot.lunch ? '<div class="lunch-txt">— pause —</div>' : slot.label;
+    grid.appendChild(tl);
+
+    JOURS.forEach((_,di)=>{
+      const present = Object.values(e.j)[di];
+      const anyOnDay = tCours.filter(co=>co.jour===di).length>0;
+      const cell = document.createElement('div');
+      cell.className = `gc ${slot.lunch?'ds lunch':'ds'}`;
+
+      if(slot.lunch){
+        cell.innerHTML = '<div class="lunch-txt">— pause —</div>';
+      } else if(!present && !anyOnDay){
+        cell.style.opacity='.35';
+        cell.style.background='var(--surface2)';
+        cell.innerHTML='<div class="empty-slot" style="font-size:11px;color:var(--pale)">—</div>';
+      } else {
+        const cours = getTCours(di, slot.id);
+        if(!cours.length){
+          cell.innerHTML='<div class="empty-slot">·</div>';
+        } else {
+          cours.forEach(co=>{
+            const b = makeBlock(co, slot.id);
+            // Ajouter l'info année/groupe pour la vue enseignant
+            const info = b.querySelector('.ce') || b.appendChild(document.createElement('div'));
+            if(!b.querySelector('.ce')){
+              info.className='ce';
+              info.textContent = co.annee+' · Gr '+co.groupes.join(', ');
+            } else {
+              const extra = document.createElement('div');
+              extra.className='ce';
+              extra.textContent = co.annee+' · Gr '+co.groupes.join(', ');
+              b.insertBefore(extra, b.querySelector('.cr')||b.querySelector('.cn')||null);
+            }
+            cell.appendChild(b);
+          });
+        }
+        if(!present && anyOnDay){
+          const warn=document.createElement('div');
+          warn.style.cssText='font-size:8px;color:var(--red);padding:2px 4px;';
+          warn.textContent='⚠ jour non renseigné';
+          cell.appendChild(warn);
+        }
+      }
+      grid.appendChild(cell);
+    });
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+// ETUDIANTS
+// ════════════════════════════════════════════════════════════
+function renderEtudiants(){
+  const sg = document.getElementById('sgrid');
+  sg.innerHTML = '';
+  const colors = ['#6ea8d4','#d4894a','#9a6abe','#5a9a6a','#c07040','#4a90a4'];
+  const prgm = {A:'Volume/Mat.',B:'Volume/Mat.',C:'Image/Médias',D:'Image/Médias'};
+  document.getElementById('etud-title-year').textContent = '— A1';
+  document.getElementById('etud-sub').textContent = 'Groupes A, B, C, D · 2025–2026';
+  Object.entries(ETUDIANTS).forEach(([gr,etuds],gi)=>{
+    const card = document.createElement('div');
+    card.className = 'scard';
+    const head = document.createElement('div');
+    head.className = 'schead';
+    head.style.borderLeft = '3px solid '+(colors[gi%colors.length]);
+    head.innerHTML = `Groupe ${gr} — ${prgm[gr]||''}<span style="float:right;font-weight:400;color:var(--muted)">${etuds.length} étud.</span>`;
+    card.appendChild(head);
+    const ul = document.createElement('ul');
+    ul.className = 'sclist';
+    etuds.forEach(n=>{ const li=document.createElement('li'); li.textContent=n; ul.appendChild(li); });
+    card.appendChild(ul);
+    sg.appendChild(card);
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+// CONFLICTS
+// ════════════════════════════════════════════════════════════
+function hasConflict(c){
+  return COURS.some(o=>o.id!==c.id&&o.jour===c.jour&&o.creneau===c.creneau&&
+    o.annee===c.annee&&o.semestre===c.semestre&&
+    o.groupes.some(g=>c.groupes.includes(g))&&
+    (o.freq===c.freq||o.freq==='toutes'||c.freq==='toutes'));
+}
+function allConflicts(){
+  const cs=[];
+  for(let i=0;i<COURS.length;i++) for(let j=i+1;j<COURS.length;j++){
+    const a=COURS[i],b=COURS[j];
+    if(a.jour===b.jour&&a.creneau===b.creneau&&a.annee===b.annee&&a.semestre===b.semestre&&
+       a.groupes.some(g=>b.groupes.includes(g))&&(a.freq===b.freq||a.freq==='toutes'||b.freq==='toutes'))
+      cs.push({a,b});
+  }
+  return cs;
+}
+function updateConflictBadge(){
+  const n = allConflicts().length;
+  const badge = document.getElementById('cbadge');
+  badge.textContent = n;
+  badge.className = 'cbadge' + (n===0?' ok':'');
+}
+function renderConflicts(){
+  const cs = allConflicts();
+  updateConflictBadge();
+  const l = document.getElementById('cfl-list');
+  document.getElementById('conflict-sub').textContent = cs.length
+    ? cs.length + ' conflit' + (cs.length>1?'s':'') + ' détecté' + (cs.length>1?'s':'')
+    : 'Aucun conflit détecté';
+  if(!cs.length){
+    l.innerHTML='<div class="empty-state"><div class="ico">✓</div><p>Aucun conflit — tout est cohérent</p></div>';
+    return;
+  }
+  l.innerHTML=cs.map(({a,b})=>`
+    <div class="cfl-item">
+      <div class="cfl-icon">⚠️</div>
+      <div class="cfl-desc">
+        <strong>${JOURS[a.jour]} · ${a.creneau} · ${a.annee} / ${a.semestre}</strong>
+        <span>« ${a.titre} » (${a.ens||'—'}) ↔ « ${b.titre} » (${b.ens||'—'}) — Groupes communs : ${[...new Set([...a.groupes,...b.groupes].filter(g=>a.groupes.includes(g)&&b.groupes.includes(g)))].join(', ')}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ════════════════════════════════════════════════════════════
+// SYNTHESE
+// ════════════════════════════════════════════════════════════
+function renderSynthese(){
+  const nbE=ENS.length, nbC=COURS.length, nbCfl=allConflicts().length;
+  document.getElementById('stats').innerHTML=`
+    <div class="stat-card"><div class="stat-label">Enseignants</div><div class="stat-value">${nbE}</div><div class="stat-sub">PEA + AEA</div></div>
+    <div class="stat-card"><div class="stat-label">Cours saisis</div><div class="stat-value">${nbC}</div><div class="stat-sub">A1–A5 · ART + DT</div></div>
+    <div class="stat-card"><div class="stat-label">Années</div><div class="stat-value">5</div><div class="stat-sub">DNAT → DNSEP</div></div>
+    <div class="stat-card" style="${nbCfl?'border-color:var(--red);':''}" >
+      <div class="stat-label">Conflits</div>
+      <div class="stat-value" style="color:${nbCfl?'var(--red)':'var(--green)'}">${nbCfl}</div>
+      <div class="stat-sub">${nbCfl?'À résoudre':'Tout est OK'}</div>
+    </div>
+  `;
+  let rows='';
+  ENS.forEach((e,i)=>{
+    const col=COLORS[i%COLORS.length];
+    const cnt=COURS.filter(c=>ensMatchesTeacher(c.ens, e.n));
+    const jours=JKEYS.filter((_,j)=>Object.values(e.j)[j]).join(' ');
+    rows+=`<tr>
+      <td><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${col};margin-right:8px;vertical-align:middle;"></span>${e.n}</td>
+      <td style="color:var(--muted)">${e.statut}</td>
+      <td style="color:var(--muted)">${e.q}</td>
+      <td style="text-align:center">${cnt.length||'—'}</td>
+      <td style="color:var(--muted);font-size:10px">${jours||'—'}${e.note?` · <em>${e.note}</em>`:''}</td>
+    </tr>`;
+  });
+  document.getElementById('charge').innerHTML=`
+    <table class="data-table">
+      <thead><tr><th>Enseignant</th><th>Statut</th><th>Quotité</th><th>Cours</th><th>Présence / Notes</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+// ════════════════════════════════════════════════════════════
+// CRUD — MODAL
+// ════════════════════════════════════════════════════════════
+function prefillModal(jour, creneau, anneeVal){
+  document.getElementById('f-jour').value = jour;
+  document.getElementById('f-creneau').value = creneau;
+  document.getElementById('f-annee').value = anneeVal;
+  document.getElementById('f-freq').value = 'toutes';
+  ['f-titre','f-ens','f-salle','f-notes'].forEach(id=>document.getElementById(id).value='');
+  rebuildGroupesForAnnee(anneeVal);
+}
+
+function rebuildGroupesForAnnee(ak){
+  const gs = GROUPES_CONFIG[ak] || [];
+  const sel = document.getElementById('f-groupes');
+  if(!sel) return;
+  const prev = Array.from(sel.selectedOptions).map(o=>o.value);
+  sel.innerHTML = '';
+  gs.forEach(g=>{
+    const opt = document.createElement('option');
+    opt.value = g.id; opt.textContent = g.label;
+    opt.selected = prev.includes(g.id);
+    sel.appendChild(opt);
+  });
+  // Auto-select current groupe
+  if(!prev.length && state.groupe){
+    Array.from(sel.options).forEach(o=>{ if(o.value===state.groupe) o.selected=true; });
+  }
+}
+
+function updateDataLists(){
+  const titres=[...new Set(COURS.map(c=>c.titre))].sort();
+  document.getElementById('dl-titres').innerHTML=titres.map(t=>`<option value="${t}">`).join('');
+  document.getElementById('dl-ens').innerHTML=ENS.map(e=>`<option value="${e.n}">`).join('');
+}
+
+function openModal(){
+  state.editing = null;
+  document.getElementById('mtitle').textContent = 'Ajouter un cours';
+  document.getElementById('btn-delete').style.display = 'none';
+  const ak = anneeKey();
+  document.getElementById('f-annee').value = ak;
+  rebuildGroupesForAnnee(ak);
+  updateDataLists();
+  document.getElementById('modal').classList.add('on');
+}
+
+function closeModal(){
+  document.getElementById('modal').classList.remove('on');
+  state.editing = null;
+}
+
+function editCours(c){
+  state.editing = c;
+  document.getElementById('mtitle').textContent = 'Modifier le cours';
+  document.getElementById('f-titre').value = c.titre;
+  document.getElementById('f-ens').value   = c.ens;
+  document.getElementById('f-salle').value = c.salle;
+  document.getElementById('f-jour').value  = c.jour;
+  document.getElementById('f-creneau').value = c.creneau;
+  document.getElementById('f-freq').value  = c.freq;
+  document.getElementById('f-annee').value = c.annee;
+  document.getElementById('f-notes').value = c.note||'';
+  rebuildGroupesForAnnee(c.annee);
+  Array.from(document.getElementById('f-groupes').options).forEach(o=>o.selected=c.groupes.includes(o.value));
+  document.getElementById('btn-delete').style.display = 'inline-block';
+  updateDataLists();
+  document.getElementById('modal').classList.add('on');
+}
+
+function deleteCours(){
+  if(!state.editing) return;
+  if(!confirm('Supprimer « '+state.editing.titre+' » ?')) return;
+  const idx = COURS.findIndex(c=>c.id===state.editing.id);
+  if(idx!==-1) COURS.splice(idx,1);
+  saveToStorage();
+  closeModal(); renderGrid(); updateConflictBadge();
+}
+
+function saveCours(){
+  const titre = document.getElementById('f-titre').value.trim();
+  if(!titre){ alert('Intitulé requis'); return; }
+  const groupes = Array.from(document.getElementById('f-groupes').selectedOptions).map(o=>o.value);
+  if(!groupes.length){ alert('Sélectionner au moins un groupe'); return; }
+  const creneau = document.getElementById('f-creneau').value;
+  const jour    = parseInt(document.getElementById('f-jour').value);
+  const base = {
+    titre, ens:document.getElementById('f-ens').value.trim(),
+    salle:document.getElementById('f-salle').value.trim(),
+    jour, groupes, creneau,
+    freq:document.getElementById('f-freq').value,
+    annee:document.getElementById('f-annee').value,
+    semestre:state.semestre,
+    note:document.getElementById('f-notes').value.trim()
+  };
+  if(state.editing){
+    Object.assign(state.editing, base);
+  } else {
+    base.id = Date.now();
+    COURS.push(base);
+  }
+  saveToStorage();
+  closeModal(); renderGrid(); updateConflictBadge();
+}
+
+// ════════════════════════════════════════════════════════════
+// STORAGE
+// ════════════════════════════════════════════════════════════
+const STORAGE_KEY = 'hear_edt_cours_v4';
+
+function saveToStorage(){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(COURS)); showSaveIndicator(); }
+  catch(e){ console.warn('localStorage error:', e); }
+}
+function loadFromStorage(){
+  try {
+    const s = localStorage.getItem(STORAGE_KEY);
+    if(s){ const p=JSON.parse(s); if(p&&p.length){ COURS.length=0; p.forEach(c=>COURS.push(c)); } }
+  } catch(e){ console.warn('localStorage load error:', e); }
+}
+function showSaveIndicator(){
+  const el = document.getElementById('save-indicator');
+  el.style.opacity = '1';
+  setTimeout(()=>el.style.opacity='0', 2000);
+}
+function resetCache(){
+  if(!confirm('Vider le cache localStorage ?\n\nLes données reviendront à celles intégrées dans le fichier HTML.\nExporte tes données en JSON avant si tu veux les conserver.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+function importJSON(){
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = e=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ev=>{
+      try {
+        const data = JSON.parse(ev.target.result);
+        if(!Array.isArray(data)) throw new Error('Format invalide');
+        COURS.length = 0;
+        data.forEach(c=>COURS.push(c));
+        saveToStorage();
+        renderGrid();
+        updateConflictBadge();
+        alert('✓ ' + data.length + ' cours importés');
+      } catch(err){
+        alert('Erreur import : ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function exportJSON(){
+  const blob = new Blob([JSON.stringify(COURS, null, 2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'hear-edt-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+}
+
+// ════════════════════════════════════════════════════════════
+// EXPORT PDF
+// ════════════════════════════════════════════════════════════
+function toggleExportMenu(ev){
+  ev.stopPropagation();
+  document.getElementById('export-menu').classList.toggle('open');
+}
+document.addEventListener('click',()=>document.getElementById('export-menu').classList.remove('open'));
+
+function exportPDF(type){
+  document.getElementById('export-menu').classList.remove('open');
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('print-target'));
+  const groupeLabel = (currentGroupes().find(g=>g.id===state.groupe)||{label:state.groupe}).label;
+  const fil = state.filiere, sem = state.semestre, annee = state.annee;
+
+  if(type==='edt'){
+    const prev = state.weekType;
+    state.weekType='toutes'; renderGrid();
+    document.getElementById('panel-edt').classList.add('print-target');
+    document.getElementById('print-edt-title').textContent = groupeLabel + ' — ' + annee + (fil?' · '+fil:'') + ' · ' + sem;
+    document.getElementById('print-edt-meta').textContent = 'HEAR Mulhouse · 2025–2026';
+    setTimeout(()=>{ window.print(); state.weekType=prev; renderGrid(); }, 100);
+
+  } else if(type==='all-groupes'){
+    const gs = currentGroupes();
+    const win = window.open('','_blank','width=1200,height=900');
+    let html = buildGroupesPrintHTML(gs, annee, fil, sem);
+    win.document.write(html); win.document.close();
+    setTimeout(()=>win.print(), 200);
+
+  } else if(type==='enseignant'){
+    const tid = document.getElementById('sel-teacher').value || state.teacher;
+    if(!tid){ alert('Sélectionnez d\'abord un enseignant'); return; }
+    switchTab('enseignant'); renderTeacher();
+    document.getElementById('panel-enseignant').classList.add('print-target');
+    const e = ENS.find(x=>x.id===tid);
+    document.getElementById('print-ens-title').textContent = (e?e.n:'') + ' — Planning';
+    document.getElementById('print-ens-meta').textContent = 'HEAR Mulhouse · 2025–2026' + (e?' · '+e.statut+' · '+e.q:'');
+    setTimeout(()=>window.print(), 150);
+
+  } else if(type==='all-enseignants'){
+    const win = window.open('','_blank','width=1200,height=900');
+    win.document.write(buildAllTeachersPrintHTML());
+    win.document.close(); setTimeout(()=>win.print(), 300);
+
+  } else if(type==='etudiants'){
+    switchTab('etudiants'); renderEtudiants();
+    document.getElementById('panel-etudiants').classList.add('print-target');
+    setTimeout(()=>window.print(), 100);
+
+  } else if(type==='synthese'){
+    switchTab('synthese'); renderSynthese();
+    document.getElementById('panel-synthese').classList.add('print-target');
+    setTimeout(()=>window.print(), 100);
+  }
+}
+
+function buildGroupesPrintHTML(gs, annee, fil, sem){
+  const SLOT_LIST=[{label:'8h30<br>10h30',id:'8h30-10h30'},{label:'10h30<br>12h30',id:'10h30-12h30'},{label:'12h30<br>14h',id:'midi',lunch:true},{label:'14h<br>16h',id:'14h-16h'},{label:'16h<br>18h',id:'16h-18h'}];
+  let html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+    body{font-family:monospace;font-size:9px;margin:0;}@page{size:A4 landscape;margin:10mm 12mm;}
+    .page{page-break-after:always;}.page:last-child{page-break-after:auto;}
+    h2{font-family:Georgia,serif;font-size:15px;font-weight:400;border-bottom:2px solid #c03018;padding-bottom:5px;margin-bottom:8px;}
+    p{font-size:8px;color:#888;margin-bottom:8px;}
+    .grid{display:grid;grid-template-columns:56px repeat(5,1fr);border:1px solid #ddd;}
+    .gc{border-right:1px solid #ddd;border-bottom:1px solid #ddd;}.gc:nth-child(6n){border-right:none;}
+    .ch{background:#0f0e0c!important;color:#fff!important;text-align:center;padding:4px 2px;font-size:8px;font-weight:500;text-transform:uppercase;letter-spacing:1px;}
+    .ch.tc{background:#eee!important;color:#666!important;}
+    .tl{background:#f5f5f5!important;padding:2px 4px;min-height:52px;text-align:right;font-size:7px;color:#999;display:flex;align-items:flex-start;justify-content:flex-end;padding-top:3px;}
+    .ds{min-height:52px;padding:2px;}.lunch{min-height:24px;background:#eee!important;}
+    .cb{border-radius:2px;padding:2px 3px;margin-bottom:2px;border-left:3px solid;font-size:7.5px;line-height:1.25;}
+    .cb.paire{background:#ddeaf5!important;border-color:#6ea8d4!important;}
+    .cb.impaire{background:#fde8d0!important;border-color:#d4894a!important;}
+    .cb.toutes{background:#e2f0e6!important;border-color:#5a9a6a!important;}
+    .cb.choix{background:#ede4f5!important;border-color:#9a6abe!important;}
+    .ct{font-weight:600;}.ce,.cr,.cn{color:#666;font-size:7px;}
+    *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
+  </style></head><body>`;
+  gs.forEach(g=>{
+    const courses=COURS.filter(c=>c.annee===(annee==='A1'?'A1':`${annee}-${fil}`)&&c.semestre===sem&&c.groupes.includes(g.id));
+    html+=`<div class="page"><h2>${g.label} — ${annee}${fil?' · '+fil:''} · ${sem}</h2>
+    <p>HEAR Mulhouse · 2025–2026</p><div class="grid">
+    <div class="gc ch tc">Horaire</div>${JOURS.map(j=>`<div class="gc ch">${j}</div>`).join('')}`;
+    SLOT_LIST.forEach(slot=>{
+      html+=`<div class="gc tl">${slot.label}</div>`;
+      JOURS.forEach((_,di)=>{
+        if(slot.lunch){html+=`<div class="gc lunch"></div>`;}
+        else{
+          const fx=courses.filter(c=>c.jour===di&&c.creneau===slot.id);
+          html+=`<div class="gc ds">${fx.map(c=>`<div class="cb ${c.freq}"><div class="ct">${c.titre}</div>${c.ens?`<div class="ce">${c.ens}</div>`:''}${c.salle?`<div class="cr">${c.salle}</div>`:''}</div>`).join('')}</div>`;
+        }
+      });
+    });
+    html+=`</div></div>`;
+  });
+  return html+'</body></html>';
+}
+
+function buildAllTeachersPrintHTML(){
+  let html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+    body{font-family:monospace;font-size:9px;margin:0;}@page{size:A4 landscape;margin:10mm 12mm;}
+    .page{page-break-after:always;}.page:last-child{page-break-after:auto;}
+    h2{font-family:Georgia,serif;font-size:15px;font-weight:400;border-bottom:2px solid #c03018;padding-bottom:5px;margin-bottom:5px;}
+    p{font-size:8px;color:#888;margin-bottom:8px;}
+    .grid{display:grid;grid-template-columns:56px repeat(5,1fr);border:1px solid #ddd;}
+    .gc{border-right:1px solid #ddd;border-bottom:1px solid #ddd;}.gc:nth-child(6n){border-right:none;}
+    .ch{background:#0f0e0c!important;color:#fff!important;text-align:center;padding:4px 2px;font-size:8px;text-transform:uppercase;letter-spacing:1px;}
+    .ch.tc{background:#eee!important;color:#666!important;}
+    .tl{background:#f5f5f5!important;padding:2px 4px;min-height:52px;text-align:right;font-size:7px;color:#999;display:flex;align-items:flex-start;justify-content:flex-end;padding-top:3px;}
+    .ds{min-height:52px;padding:2px;background:#fafaf8;}.lunch{min-height:24px;background:#eee!important;}
+    .cb{border-radius:2px;padding:2px 3px;margin-bottom:2px;border-left:3px solid;font-size:7.5px;line-height:1.25;}
+    .cb.paire{background:#ddeaf5!important;border-color:#6ea8d4!important;}
+    .cb.impaire{background:#fde8d0!important;border-color:#d4894a!important;}
+    .cb.toutes{background:#e2f0e6!important;border-color:#5a9a6a!important;}
+    .cb.choix{background:#ede4f5!important;border-color:#9a6abe!important;}
+    .ct{font-weight:600;}.ce,.cr,.cn{color:#666;font-size:7px;}
+    .absent{text-align:center;color:#ccc;padding:8px;font-size:7px;}
+    *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
+  </style></head><body>`;
+  const SLOT_LIST=[{label:'8h30<br>10h30',id:'8h30-10h30'},{label:'10h30<br>12h30',id:'10h30-12h30'},{label:'12h30<br>14h',id:'midi',lunch:true},{label:'14h<br>16h',id:'14h-16h'},{label:'16h<br>18h',id:'16h-18h'}];
+  ENS.forEach(e=>{
+    const allC=COURS.filter(c=>ensMatchesTeacher(c.ens,e.n));
+    if(!allC.length) return;
+    html+=`<div class="page"><h2>${e.n}</h2><p>HEAR Mulhouse · 2025–2026 · ${e.statut} · ${e.q}${e.note?' · '+e.note:''}</p>
+    <div class="grid"><div class="gc ch tc">Horaire</div>${JOURS.map(j=>`<div class="gc ch">${j}</div>`).join('')}`;
+    SLOT_LIST.forEach(slot=>{
+      html+=`<div class="gc tl">${slot.label}</div>`;
+      JOURS.forEach((_,di)=>{
+        const pr=Object.values(e.j)[di];
+        if(slot.lunch){html+=`<div class="gc lunch"></div>`;}
+        else{
+          const dc=allC.filter(c=>c.jour===di&&c.creneau===slot.id);
+          html+=`<div class="gc ds" style="${!pr?'opacity:.4;background:#f0f0f0;':''}">`;
+          if(!pr&&!dc.length){html+=`<div class="absent">—</div>`;}
+          else dc.forEach(c=>{html+=`<div class="cb ${c.freq}"><div class="ct">${c.titre}</div><div class="ce">${c.annee} · Gr ${c.groupes.join(',')}</div>${c.salle?`<div class="cr">${c.salle}</div>`:''}</div>`;});
+          html+=`</div>`;
+        }
+      });
+    });
+    html+=`</div></div>`;
+  });
+  return html+'</body></html>';
+}
+
+// ════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════
+function init(){
+  loadFromStorage();
+  updateWeekIndicator();
+  rebuildGroupeList();
+  rebuildEnsList();
+  updateEdtTitles();
+  renderGrid();
+  updateConflictBadge();
+  // Set filière buttons data attr
+  document.querySelectorAll('.filiere-btn').forEach(b=>{
+    const t = b.textContent.trim();
+    b.dataset.fil = t==='Art' ? 'ART' : 'DT';
+  });
+  // Modal close on backdrop click
+  document.getElementById('modal').addEventListener('click', ev=>{
+    if(ev.target===document.getElementById('modal')) closeModal();
+  });
+  document.getElementById('modal-ens').addEventListener('click', ev=>{
+    if(ev.target===document.getElementById('modal-ens')) closeEnsModal();
+  });
+  // Keyboard shortcuts
+  document.addEventListener('keydown', ev=>{
+    if(ev.key==='Escape'){ closeModal(); closeEnsModal(); }
+  });
+}
+init();
+</script>
+</body>
+</html>
